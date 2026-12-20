@@ -288,6 +288,7 @@ function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
 <script src="geo-anchors.js"></script>
 <script src="geo-subway.js"></script>
 <script src="site-storage.js"></script>
+<script src="model3d.js"></script>
 <script>
 {
 const KRR = new Set(['서울','분당·성남','한국']);
@@ -665,6 +666,7 @@ function spotCard(s, b, i) {
     <div class="kchips"><span><b>구도</b>${esc(KN[k] || '삼분할')}</span><span><b>위치</b>${esc(p.pos)}</span><span><b>높이</b>${esc(p.h)}</span><span><b>렌즈</b>${esc(p.l)}</span></div>
     <h4>${esc(name)} <span class="tg ${when === 'N' ? 'f' : ''}">${wt}</span></h4>
     <p>${esc(desc && desc !== '—' ? desc : (b.see || b.sum))}</p>
+    ${window.MODEL3D && MODEL3D.shotButton ? MODEL3D.shotButton(b.id, i) : ''}
     <div class="links">${kr ? `<a class="nv" href="${nApp}">네이버 앱 길찾기</a><a href="${nm(base)}" target="_blank" rel="noopener">네이버 지도</a>` : ''}<a href="${gm(base)}" target="_blank" rel="noopener">구글 지도</a><a href="${kr ? ni(iq) : gi(iq)}" target="_blank" rel="noopener">이 구도 예시 사진</a>${kr ? `<a href="${gi(iq)}" target="_blank" rel="noopener">구글 이미지</a>` : `<a href="${gi(base + ' photo spot')}" target="_blank" rel="noopener">더 보기</a>`}</div>
     <div class="photos" data-k="${esc(b.id + ':' + i)}"></div>
   </div>`;
@@ -919,6 +921,7 @@ function render(b) {
     <p class="sum">${esc(b.sum)}</p>
     ${isB ? `<div class="sec">건축 포인트</div><ul>${b.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<div class="sec">무엇이 보이나</div><div class="see">${esc(b.see)}</div>`}
     ${window.ARCH && ARCH[b.id] ? `<div class="sec">건축 특징</div><dl class="arch">${ARCH[b.id].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="note" style="margin:6px 0 0">설계·규모·수상 정보는 공개된 기사와 보도자료로 확인한 내용이에요.</p>` : ''}
+    ${window.MODEL3D && MODEL3D.has(b.id) ? MODEL3D.button(b.id) : ''}
     <div class="sec">빛과 시간</div><div id="sunbox">${sunBlock(b)}</div>
     <div class="sec">촬영 위치 · ${b.sp.length}</div>${b.sp.map((s, i) => spotCard(s, b, i)).join('')}
     <p class="photoNote">‘이 구도 예시 사진’은 같은 구도·시간대 검색어로 사진 검색을 열어요. 마음에 드는 사진을 캡처해 ‘참고 사진 추가’로 올려 두면 이 화면에서 바로 비교할 수 있어요(나만 볼 수 있어요).</p>
