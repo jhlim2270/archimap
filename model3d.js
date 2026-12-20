@@ -725,9 +725,11 @@
     '.m3d-ctl .grp{display:flex}.m3d-ctl .grp button+button{border-left:0}' +
     '.m3d-note{margin:0;padding:0 12px 10px;background:#111;text-align:center;font-size:12px;line-height:1.5;color:#d6d2c6}' +
     '.m3d .sht{display:none}.m3d.shot .sht{display:inline-block}.m3d.shot .orb{display:none}.m3d.shot .m3d-stage{background:#0b0b0b}' +
-    '.m3d-frame{position:absolute;display:none;pointer-events:none;box-shadow:0 0 0 2px #f4f1e8}' +
-    '.m3d-frame.grid{background:linear-gradient(to right,transparent calc(33.333% - 1px),rgba(255,255,255,.55) calc(33.333% - 1px),rgba(255,255,255,.55) 33.333%,transparent 33.333%,transparent calc(66.666% - 1px),rgba(255,255,255,.55) calc(66.666% - 1px),rgba(255,255,255,.55) 66.666%,transparent 66.666%),linear-gradient(to bottom,transparent calc(33.333% - 1px),rgba(255,255,255,.55) calc(33.333% - 1px),rgba(255,255,255,.55) 33.333%,transparent 33.333%,transparent calc(66.666% - 1px),rgba(255,255,255,.55) calc(66.666% - 1px),rgba(255,255,255,.55) 66.666%,transparent 66.666%)}' +
-    '.m3d.free .m3d-frame.grid{background:none}' +
+    '.m3d-frame{position:absolute;z-index:2;display:none;pointer-events:none;box-shadow:0 0 0 2px #f4f1e8}' +
+    '.m3d-frame i{position:absolute;z-index:1;display:none;background:rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.45)}' +
+    '.m3d-frame.grid i{display:block}.m3d-frame i.v{top:0;bottom:0;width:1px;margin-left:-.5px}.m3d-frame i.h{left:0;right:0;height:1px;margin-top:-.5px}' +
+    '.m3d-frame i.a{left:33.333%}.m3d-frame i.b{left:66.667%}.m3d-frame i.c{top:33.333%}.m3d-frame i.d{top:66.667%}' +
+    '.m3d.free .m3d-frame.grid i{display:none}' +
     '.m3d-frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.26) 100%)}' +
     '.m3dshot{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 2px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 12px;min-height:44px;font-size:14px;font-weight:700;text-align:start}' +
     '.m3dshot small{font:500 11px var(--mono);opacity:.75}';
@@ -748,7 +750,7 @@
     '<p class="m3d-note" id="m3dNote"></p>';
   document.body.appendChild(box);
   var stage = box.querySelector('#m3dStage'), msg = box.querySelector('#m3dMsg'), title = box.querySelector('#m3dTitle'), note = box.querySelector('#m3dNote');
-  var frame = document.createElement('div'); frame.className = 'm3d-frame grid'; stage.appendChild(frame);
+  var frame = document.createElement('div'); frame.className = 'm3d-frame grid'; frame.innerHTML = '<i class="v a"></i><i class="v b"></i><i class="h c"></i><i class="h d"></i>'; stage.appendChild(frame);
 
   var T = null, renderer, scene, camera, controls, sun, hemi, current = null, raf = 0, home = null, light = 'day', loading = null, lastFocus = null;
   var glow = [];   // materials whose windows light up at night

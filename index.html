@@ -1450,7 +1450,7 @@ function rtDraw(box) {
     html += '</div>';
   });
   if (!html) html = '<p class="rtm">지금 들어오는 열차 정보가 없어요. 운행 시간이 끝났을 수 있어요.</p>';
-  const tm = new Date(d.t).toTimeString().slice(0, 8);
+  let tm; try { tm = new Date(d.t).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); } catch (e) { tm = new Date(d.t).toTimeString().slice(0, 8); }
   html += `<p class="rtf">${tm} 기준 · 30초마다 새로 고침 · 서울시 실시간 열차 정보의 예상값이라 실제와 조금 다를 수 있어요.</p>`;
   box.innerHTML = html;
 }
