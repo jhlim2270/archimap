@@ -190,6 +190,11 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
 .stn{border:2px solid var(--ink);background:var(--card);margin:0 0 14px}.stn .sth{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 12px;border-bottom:2px solid var(--ink)}.stn .sth b{font-size:13px;font-weight:900;letter-spacing:.2em}.stn .sth span{font:500 10.5px var(--mono);color:var(--mut)}
 .pd .stn ul{list-style:none;margin:0;padding:0}.pd .stn li{margin:0;padding:9px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center}.pd .stn li::before{display:none}.stn li+li{border-top:1px solid var(--line)}
 .stn li>b{font-size:16px;font-weight:800;line-height:1.3;word-break:keep-all}.stn li em{font-style:normal;font:500 12px var(--mono);color:var(--ink);white-space:nowrap;text-align:right}.stn li small{grid-column:2/4;font-size:12px;color:var(--mut);line-height:1.35}
+.stn .rtb{grid-column:2/4;justify-self:start;margin-top:5px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:800 11.5px 'Noto Sans KR',sans-serif;letter-spacing:.04em;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.stn .rtb::before{content:"";width:7px;height:7px;border-radius:50%;background:#E6186C}.stn .rtb[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.stn .rt{grid-column:1/4;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.stn .rt[hidden]{display:none}.stn .rtm{margin:2px 0;font-size:12.5px;color:var(--mut);line-height:1.5}.stn .rtm a{color:var(--ink);font-weight:700}
+.stn .rtg{margin:0 0 9px}.stn .rtg:last-of-type{margin-bottom:4px}.stn .rth{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:3px}.stn .rth i{font-style:normal;font:500 10.5px var(--mono);color:var(--mut);margin-left:auto;white-space:nowrap}
+.stn .rtr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:3px 0 3px 8px;border-left:3px solid var(--line)}.stn .rtr b{font-size:13px;font-weight:700;word-break:keep-all}.stn .rtr b u{text-decoration:none;font:800 9.5px 'Noto Sans KR',sans-serif;border:1px solid currentColor;padding:0 3px;margin-left:4px;vertical-align:1px}.stn .rtr strong{font:700 13px var(--mono);text-align:right;white-space:nowrap}.stn .rtr strong.now{color:#E6186C}.stn .rtr small{grid-column:1/3;font-size:11px;color:var(--mut)}
+.stn .rtf{font:500 10.5px var(--mono);color:var(--mut);line-height:1.5;margin-top:4px}
 .stn .lbs{display:flex;gap:3px;grid-row:1/3;align-self:start;margin-top:2px;flex-wrap:wrap;max-width:92px}.stn .lb{min-width:24px;height:24px;border-radius:12px;display:inline-grid;place-items:center;font:700 12.5px var(--mono);padding:0 2px}.stn .lb.w{font:800 10.5px 'Noto Sans KR',sans-serif;padding:0 7px}
 .item .mk i.w{background:var(--ink);color:var(--bg)}
 .item .mk{display:inline-flex;gap:4px;margin-left:6px;vertical-align:2px;font-style:normal}.item .mk i{font:700 10px var(--mono);font-style:normal;border:1px solid var(--ink);padding:0 4px}.item .mk u{text-decoration:none;font:700 10px var(--mono);background:var(--v);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center}
@@ -1381,8 +1386,83 @@ function stnHtml(b) {
   const dist = d => d >= 950 ? (d / 1000).toFixed(1) + 'km' : Math.max(50, Math.round(d / 50) * 50) + 'm';
   const far = r[0][0] > 3000;
   return `<div class="stn"><div class="sth"><b>가까운 역</b><span>${far ? '걸어가기엔 멀어요' : '직선 거리 기준'}</span></div><ul>${r.map(([d, s]) =>
-    `<li><span class="lbs">${s.lines.map(badge).join('')}</span><b>${esc(s.n)}역</b><em>약 ${dist(d)}${d <= 2000 ? ` · 걸어서 약 ${Math.max(1, Math.ceil(d * 1.3 / 70))}분` : ''}</em><small>${s.lines.map(l => esc(l[0])).join(' · ')}</small></li>`).join('')}</ul></div>`;
+    `<li><span class="lbs">${s.lines.map(badge).join('')}</span><b>${esc(s.n)}역</b><em>약 ${dist(d)}${d <= 2000 ? ` · 걸어서 약 ${Math.max(1, Math.ceil(d * 1.3 / 70))}분` : ''}</em><small>${s.lines.map(l => esc(l[0])).join(' · ')}</small>${rtBtn(s)}</li>`).join('')}</ul></div>`;
 }
+// ---------- 실시간 도착 정보 (서울시 실시간 지하철 도착정보, 중계 서버 경유) ----------
+const RT_URL = ''; // Cloudflare Worker 주소. 비어 있으면 '준비 중' 안내만 보여요.
+const RT_SITE = 'https://www.archimap4.com/';
+const RT_LINES = { '1001': '1호선', '1002': '2호선', '1003': '3호선', '1004': '4호선', '1005': '5호선', '1006': '6호선', '1007': '7호선', '1008': '8호선', '1009': '9호선',
+  '1061': '경의중앙선', '1063': '경의중앙선', '1065': '공항철도', '1067': '경춘선', '1075': '수인분당선', '1077': '신분당선', '1092': '우이신설선', '1093': '서해선', '1081': '경강선', '1032': 'GTX-A', '1094': '신림선' };
+const RT_OK = new Set(Object.values(RT_LINES));
+let rtOpen = null, rtRefresh = null, rtTick = null;
+function rtBtn(s) {
+  if (!s.lines.some(l => RT_OK.has(l[0]))) return '';
+  return `<button type="button" class="rtb" data-rt="${esc(s.n)}" aria-expanded="false">실시간 도착</button><div class="rt" hidden></div>`;
+}
+function rtStop() { clearInterval(rtRefresh); clearInterval(rtTick); rtRefresh = rtTick = null;
+  if (rtOpen) { rtOpen.hidden = true; const b = rtOpen.previousElementSibling; if (b) b.setAttribute('aria-expanded', 'false'); } rtOpen = null; }
+function rtFail(box, why) {
+  const off = !/archimap4\.com$/.test(location.hostname);
+  box.innerHTML = `<p class="rtm">${why}${off ? ` 실시간 정보는 <a href="${RT_SITE}" target="_blank" rel="noopener">archimap4.com</a>에서 볼 수 있어요.` : ''}</p>`;
+}
+async function rtLoad(box, name) {
+  if (!/(^|\.)archimap4\.com$|github\.io$|^localhost$/.test(location.hostname)) { rtFail(box, ''); return; }
+  if (!RT_URL) { box.innerHTML = '<p class="rtm">실시간 도착 정보 연결을 준비하고 있어요. 곧 열려요.</p>'; return; }
+  if (!box._d) box.innerHTML = '<p class="rtm">불러오는 중…</p>';
+  try {
+    const r = await fetch(RT_URL + '?station=' + encodeURIComponent(name.replace(/\s*\(.*\)$/, '')), { cache: 'no-store' });
+    const j = await r.json();
+    if (rtOpen !== box) return;
+    const list = j.realtimeArrivalList || [], code = (j.errorMessage || j).code || '';
+    if (!list.length) { box._d = null; rtFail(box, code === 'INFO-200' ? '지금 들어오는 열차 정보가 없어요. 운행 시간이 끝났을 수 있어요.' : '실시간 정보를 불러오지 못했어요.'); return; }
+    box._d = { t: Date.now(), list }; rtDraw(box);
+  } catch (e) { if (rtOpen === box && !box._d) rtFail(box, '실시간 정보를 불러오지 못했어요.'); }
+}
+function rtLeft(a, t) {
+  const sec = +a.barvlDt; if (!(sec > 0)) return null;
+  let base = Date.parse(String(a.recptnDt || '').replace(' ', 'T') + '+09:00');
+  if (!(base > 0) || Math.abs(Date.now() - base) > 10 * 60e3) base = t;
+  return Math.round(sec - (Date.now() - base) / 1000);
+}
+function rtMsg(a) { return String(a.arvlMsg2 || '').replace(/\s+/g, ' ').trim(); }
+function rtDraw(box) {
+  const d = box._d; if (!d) return;
+  const by = new Map();
+  d.list.forEach(a => { const k = a.subwayId + '|' + a.updnLine; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
+  const lineOf = id => (window.SUBWAY ? SUBWAY.lines : []).find(l => l[0] === RT_LINES[id]);
+  const badge = l => l ? `<span class="lb${l[1].length > 1 ? ' w' : ''}" style="background:${l[2]};color:#fff">${esc(l[1])}</span>` : '';
+  const fmt = s => s <= 30 ? '곧 도착' : s < 60 ? s + '초' : Math.floor(s / 60) + '분 ' + String(s % 60).padStart(2, '0') + '초';
+  let html = '';
+  [...by.entries()].sort((x, y) => x[0].localeCompare(y[0])).forEach(([k, arr]) => {
+    arr.sort((x, y) => String(x.ordkey || '').localeCompare(String(y.ordkey || '')));
+    const top = arr.slice(0, 2), lefts = top.map(a => rtLeft(a, d.t));
+    const way = (String(top[0].trainLineNm || '').split(' - ')[1] || '').trim();
+    const gap = lefts.length === 2 && lefts[0] != null && lefts[1] != null && lefts[1] > lefts[0] ? Math.max(1, Math.round((lefts[1] - lefts[0]) / 60)) : null;
+    html += `<div class="rtg"><div class="rth">${badge(lineOf(top[0].subwayId))}<span>${esc(top[0].updnLine || '')}${way ? ' · ' + esc(way) : ''}</span><i>${gap ? '배차 약 ' + gap + '분' : ''}</i></div>`;
+    top.forEach((a, i) => {
+      const dest = (String(a.trainLineNm || '').split(' - ')[0] || '').trim();
+      const left = lefts[i], msg = rtMsg(a);
+      const now = (left != null && left <= 30) || /도착|진입/.test(msg) && !/전역/.test(msg);
+      const tags = (a.btrainSttus && a.btrainSttus !== '일반' ? `<u>${esc(a.btrainSttus)}</u>` : '') + (a.lstcarAt === '1' ? '<u>막차</u>' : '');
+      html += `<div class="rtr"><b>${esc(dest || '열차')}${tags}</b><strong class="${now ? 'now' : ''}">${left != null ? fmt(Math.max(0, left)) : esc(msg || '정보 없음')}</strong>${a.arvlMsg3 ? `<small>지금 ${esc(a.arvlMsg3)}</small>` : ''}</div>`;
+    });
+    html += '</div>';
+  });
+  const tm = new Date(d.t).toTimeString().slice(0, 8);
+  html += `<p class="rtf">${tm} 기준 · 30초마다 새로 고침 · 서울시 실시간 열차 정보의 예상값이라 실제와 조금 다를 수 있어요.</p>`;
+  box.innerHTML = html;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.rtb'); if (!b) return;
+  const box = b.nextElementSibling, was = rtOpen === box;
+  rtStop(); if (was) return;
+  rtOpen = box; box.hidden = false; box._d = null; b.setAttribute('aria-expanded', 'true');
+  rtLoad(box, b.dataset.rt);
+  if (RT_URL && /(^|\.)archimap4\.com$|github\.io$|^localhost$/.test(location.hostname)) {
+    rtRefresh = setInterval(() => { if (!document.contains(box)) return rtStop(); if (!document.hidden) rtLoad(box, b.dataset.rt); }, 30000);
+    rtTick = setInterval(() => { if (!document.contains(box)) return rtStop(); rtDraw(box); }, 1000);
+  }
+});
 function select(id, fromHash) {
   const b = D.find(x => x.id === id);
   sel = b ? b.id : null;
