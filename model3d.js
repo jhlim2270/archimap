@@ -1122,6 +1122,9 @@
     '.m3d-frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.26) 100%)}' +
     '.m3dshot{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 2px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 12px;min-height:44px;font-size:14px;font-weight:700;text-align:start}' +
     '.m3dshot small{font:500 11px var(--mono);opacity:.75}' +
+    '.m3d-lens{display:none;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:center;padding:0 12px 8px;background:#111;font-size:12px;color:#e8e4d8}.m3d.shot .m3d-lens{display:flex}' +
+    '.m3d-lens label{display:flex;align-items:center;gap:5px;font-weight:700}.m3d-lens select,.m3d-lens input{font:600 12.5px var(--mono,monospace);color:#f4f1e8;background:#111;border:2px solid #f4f1e8;border-radius:0;min-height:32px;padding:2px 6px}' +
+    '.m3d-lens [hidden]{display:none!important}.m3d-lens input{width:4.2em}.m3d-lens .lh{font:500 11px var(--mono,monospace);color:#ffd08a}' +
     '.m3d-sun{background:#111;padding:2px 12px 6px;font-size:12px;line-height:1.45;color:#e8e4d8;max-height:34vh;overflow:auto}' +
     '.m3d-sun .row{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;align-items:center}' +
     '.m3d-sun label{display:flex;align-items:center;gap:8px;flex:1 1 260px;max-width:430px;font-weight:700;white-space:nowrap}' +
@@ -1144,6 +1147,12 @@
     '<button type="button" id="m3dSun" aria-pressed="false">실제 태양</button>' +
     '<button type="button" id="m3dSpin" class="orb" aria-pressed="true">자동 회전</button><button type="button" id="m3dHome" class="orb">처음 시점</button>' +
     '<button type="button" id="m3dGrid" class="sht" aria-pressed="true">삼분할 선</button><button type="button" id="m3dFree" class="sht" aria-pressed="false">둘러보기</button></div>' +
+    '<div class="m3d-lens" id="m3dLens">' +
+    '<label>렌즈 <select id="m3dMm" aria-label="렌즈 화각(풀프레임 기준)"><option value="0">구도 기본</option><option value="16">16mm</option><option value="24">24mm</option><option value="35">35mm</option><option value="50">50mm</option><option value="85">85mm</option></select></label>' +
+    '<label>비율 <select id="m3dAr" aria-label="화면 비율"><option value="3:2">3:2</option><option value="4:5">4:5</option><option value="16:9">16:9</option></select></label>' +
+    '<label>방향 <select id="m3dOr" aria-label="가로·세로"><option value="0">구도 기본</option><option value="l">가로</option><option value="p">세로</option></select></label>' +
+    '<label>높이 <select id="m3dH" aria-label="카메라 높이"><option value="">구도 기본</option><option value="1.6">서서 (1.6 m)</option><option value="0.5">낮게 (0.5 m)</option><option value="6">육교·계단 위 (6 m)</option><option value="f">건너편 건물 층수</option></select></label>' +
+    '<label id="m3dFlW" hidden><input type="number" id="m3dFl" min="1" max="120" value="5" aria-label="층"> 층</label><span class="lh" id="m3dLh"></span></div>' +
     '<div class="m3d-sun" id="m3dSunBox" hidden>' +
     '<div class="row"><label>날짜 <b id="m3dSunD"></b><input type="range" id="m3dSunDay" min="0" max="364" step="1" aria-label="날짜"></label>' +
     '<label>시각 <b id="m3dSunT"></b><input type="range" id="m3dSunMin" min="0" max="1435" step="5" aria-label="시각"></label></div>' +
@@ -15151,11 +15160,11 @@
     if (!renderer) return;
     var w = stage.clientWidth || window.innerWidth, h = stage.clientHeight || window.innerHeight, el = renderer.domElement;
     if (shot) {
-      var ar = shot.portrait ? 2 / 3 : 3 / 2, fw = w - 20, fh = h - 20; if (fw / fh > ar) fw = fh * ar; else fh = fw / ar;
+      var ld = lensDims(), ar = ld[0] / ld[1], fw = w - 20, fh = h - 20; if (fw / fh > ar) fw = fh * ar; else fh = fw / ar;
       fw = Math.max(60, Math.floor(fw)); fh = Math.max(60, Math.floor(fh));
       el.style.width = fw + 'px'; el.style.height = fh + 'px'; el.style.position = 'absolute'; el.style.left = Math.round((w - fw) / 2) + 'px'; el.style.top = Math.round((h - fh) / 2) + 'px';
       frame.style.width = fw + 'px'; frame.style.height = fh + 'px'; frame.style.left = el.style.left; frame.style.top = el.style.top; frame.style.display = 'block';
-      renderer.setSize(fw, fh, false); camera.aspect = fw / fh; camera.fov = 2 * Math.atan((shot.portrait ? 18 : 12) / shot.mm) * 180 / Math.PI;
+      renderer.setSize(fw, fh, false); camera.aspect = fw / fh; camera.fov = 2 * Math.atan(ld[1] / 2 / lensMm()) * 180 / Math.PI;
     } else {
       el.style.cssText = ''; frame.style.display = 'none';
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 46 : 36;
@@ -15199,10 +15208,54 @@
     }
     return removed;
   }
-  function aim() { camera.position.set(shot.cam[0], shot.cam[1], shot.cam[2]); camera.up.set(0, 1, 0); camera.lookAt(shot.look[0], shot.look[1], shot.look[2]); controls.target.set(shot.look[0], shot.look[1], shot.look[2]); }
+  // ---------- 렌즈 화각 · 화면 비율 · 카메라 높이 (구도 미리보기) ----------
+  // 풀프레임(36 × 24 mm) 기준. 4:5 는 24 mm 높이에서 30 × 24 로, 16:9 는 36 × 20.25 로 잘라 낸 것으로 본다.
+  // 높이는 카메라 바로 아래 땅(또는 바닥·데크)을 광선으로 찾아 그 위로 잰다. 건너편 건물은 citymap4 층별 조망처럼 층고 3 m · 눈높이 1.5 m.
+  var LV = { mm: 0, ar: '3:2', or: '0', h: '', fl: 5 }, camGround = null;
+  function lensDims() { var d = LV.ar === '16:9' ? [36, 20.25] : LV.ar === '4:5' ? [30, 24] : [36, 24], port = LV.or === '0' ? !!shot.portrait : LV.or === 'p'; return port ? [d[1], d[0]] : d; }
+  function lensMm() { return LV.mm || shot.mm; }
+  function groundUnder() {
+    if (camGround != null) return camGround;
+    camGround = NaN;
+    try {
+      var ray = new T.Raycaster(new T.Vector3(shot.cam[0], shot.cam[1] + .2, shot.cam[2]), new T.Vector3(0, -1, 0), 0, 3000), objs = [], hits = [];
+      ray.camera = camera;
+      if (current) current.updateMatrixWorld(true); if (groundMesh) groundMesh.updateMatrixWorld(true);
+      (current ? current.children : []).concat(groundMesh ? [groundMesh] : []).forEach(function (o) { objs.push(o); });
+      objs.forEach(function (o) { o.traverse(function (m) { if (!m.isMesh || m.visible === false || m.isSprite) return; if (m.material && m.material.transparent && m.material.opacity < .5) return; try { m.raycast(ray, hits); } catch (e) { } }); });
+      hits.sort(function (a, c) { return a.distance - c.distance; });
+      if (hits[0]) camGround = hits[0].point.y;
+    } catch (e) { }
+    return camGround;
+  }
+  function camY() {
+    if (!LV.h) return shot.cam[1];
+    var g = groundUnder(); if (!(g === g)) g = shot.cam[1] - 1.6;
+    return g + (LV.h === 'f' ? Math.max(0, (LV.fl - 1)) * 3 + 1.5 : +LV.h);
+  }
+  function lensInfo() {
+    var el = box.querySelector('#m3dLh'); if (!el || !shot) return;
+    var d = lensDims(), mm = lensMm(), hf = 2 * Math.atan(d[0] / 2 / mm) / RAD, g = groundUnder();
+    el.textContent = '가로 화각 ' + Math.round(hf) + '° · 눈높이 ' + (g === g ? '땅에서 ' + (Math.round((camY() - g) * 10) / 10) + ' m' : '');
+    var sm = title.querySelector('small'); if (sm) sm.textContent = mm + 'mm · ' + LV.ar + ' ' + (d[0] < d[1] ? '세로' : '가로') + ' 구도 미리보기' + (LV.mm || LV.h || LV.or !== '0' || LV.ar !== '3:2' ? ' (바꿈)' : '');
+  }
+  function lensSync() {
+    box.querySelector('#m3dMm').value = String(LV.mm); box.querySelector('#m3dAr').value = LV.ar; box.querySelector('#m3dOr').value = LV.or; box.querySelector('#m3dH').value = LV.h;
+    box.querySelector('#m3dFl').value = LV.fl; box.querySelector('#m3dFlW').hidden = LV.h !== 'f';
+  }
+  ['m3dMm', 'm3dAr', 'm3dOr', 'm3dH', 'm3dFl'].forEach(function (k) {
+    var el = box.querySelector('#' + k); if (!el) return;
+    el.addEventListener(k === 'm3dFl' ? 'input' : 'change', function () {
+      if (!shot) return;
+      LV.mm = +box.querySelector('#m3dMm').value; LV.ar = box.querySelector('#m3dAr').value; LV.or = box.querySelector('#m3dOr').value; LV.h = box.querySelector('#m3dH').value;
+      LV.fl = Math.max(1, Math.min(120, +box.querySelector('#m3dFl').value || 1)); box.querySelector('#m3dFlW').hidden = LV.h !== 'f';
+      if (!free) aim(); resize(); lensInfo(); dirty = 3;
+    });
+  });
+  function aim() { camera.position.set(shot.cam[0], camY(), shot.cam[2]); camera.up.set(0, 1, 0); camera.lookAt(shot.look[0], shot.look[1], shot.look[2]); controls.target.set(shot.look[0], shot.look[1], shot.look[2]); }
   function show(id, si) {
     var M = MODELS[id]; if (!M) return;
-    shot = si == null ? null : (SHOTS[id] || [])[si] || null; free = false;
+    shot = si == null ? null : (SHOTS[id] || [])[si] || null; free = false; LV = { mm: 0, ar: '3:2', or: '0', h: '', fl: LV.fl }; camGround = null;
     if (current) { scene.remove(current); dispose(current); current = null; }
     if (groundMesh) { scene.remove(groundMesh); groundMesh.geometry.dispose(); groundMesh.material.dispose(); }
     glow = []; lamps = []; nightOnly = []; waters = []; Object.keys(mcache).forEach(function (k) { if (mcache[k].dispose) mcache[k].dispose(); }); mcache = {};
@@ -15238,7 +15291,7 @@
     box.querySelector('#m3dFree').setAttribute('aria-pressed', 'false');
     note.textContent = shot ? shot.say + ' 주변 건물과 지형은 어림해서 놓은 것이라 실제 사진과 차이가 있어요.' : '끌어서 돌리기 · 두 손가락 벌리기 또는 휠로 확대 · 두 손가락으로 끌기(마우스는 오른쪽 버튼)로 옮기기 · 형태를 단순화한 모형이에요' +
       (rg && rg.heit ? ' · 건축물대장: ' + (rg.grnd ? '지상 ' + rg.grnd + '층' + (rg.ugrnd ? '·지하 ' + rg.ugrnd + '층' : '') + ' · ' : '') + '높이 ' + (Math.round(rg.heit * 10) / 10) + ' m' + (regK !== 1 ? ' (모형 높이를 이 값에 맞춤)' : '') : '');
-    sunId = id; setLight(light); if (sunOn) sunApply(); else sunInfo(); resize();
+    sunId = id; setLight(light); if (sunOn) sunApply(); else sunInfo(); resize(); if (shot) { lensSync(); lensInfo(); }
   }
   function open(id, si) {
     var M = MODELS[id]; if (!M) return;
