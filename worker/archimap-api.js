@@ -24,11 +24,11 @@ export default {
     if (kind === 'foot' || kind === 'pano') {
       const la = +url.searchParams.get('lat'), ln = +url.searchParams.get('lng'), rr = Math.min(200, Math.max(20, +url.searchParams.get('r') || 80));
       if (!(la > 33 && la < 39 && ln > 124 && ln < 132)) return json({ error: 'lat·lng(한국 안)를 넣어 주세요' }, 400);
-      const ck2 = new Request('https://cache.archimap/' + kind + '1/' + la.toFixed(5) + ',' + ln.toFixed(5) + ',' + rr), c2 = caches.default, h2 = await c2.match(ck2);
+      const ck2 = new Request('https://cache.archimap/' + kind + '2/' + la.toFixed(5) + ',' + ln.toFixed(5) + ',' + rr), c2 = caches.default, h2 = await c2.match(ck2);
       if (h2) { const r = new Response(h2.body, h2); for (const [k, v] of Object.entries(cors(origin))) r.headers.set(k, v); return r; }
       let body;
       try { body = kind === 'foot' ? await foot(env, la, ln, rr) : await pano(la, ln, rr); }
-      catch (e) { return json({ error: kind === 'foot' ? '브이월드 건물 윤곽을 읽지 못했습니다' : '카카오맵 로드뷰 지점을 읽지 못했습니다', detail: String(e && e.message || e) }, 502); }
+      catch (e) { return json({ error: kind === 'foot' ? '브이월드 건물 윤곽을 읽지 못했습니다' : '카카오맵 로드뷰 지점을 읽지 못했습니다', detail: String(e && e.message || e), colo: (req.cf && req.cf.colo) || '' }, 502); }
       const r2 = json(body, 200, { 'Cache-Control': 'public, max-age=' + (kind === 'foot' ? 2592000 : 604800) });
       ctx.waitUntil(c2.put(ck2, r2.clone()));
       return r2;
@@ -44,7 +44,7 @@ export default {
     if (pnu) cands = [{ pnu, addr: '' }];
     else {
       if (!env.VWORLD_KEY) return json({ error: 'Cloudflare에 비밀 값 VWORLD_KEY가 없습니다' }, 500);
-      try { cands = await parcels(env, lat, lng); } catch (e) { return json({ error: '브이월드 연속지적도를 읽지 못했습니다', detail: String(e && e.message || e) }, 502); }
+      try { cands = await parcels(env, lat, lng); } catch (e) { return json({ error: '브이월드 연속지적도를 읽지 못했습니다', detail: String(e && e.message || e), colo: (req.cf && req.cf.colo) || '' }, 502); }
     }
     let out = { pnu: cands[0] ? cands[0].pnu : '', addr: cands[0] ? cands[0].addr : '', items: [], tried: 0 };
     for (const c of cands.slice(0, 5)) {
@@ -62,10 +62,7 @@ export default {
 // 브이월드 연속지적도(LP_PA_CBND_BUBUN): 좌표가 들어 있는 필지를 먼저, 없으면 둘레 약 60 m 안의 필지를 가까운 순으로
 async function parcels(env, lat, lng) {
   const get = async (filter) => {
-    const q = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&size=100&page=1&data=LP_PA_CBND_BUBUN' +
-      '&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=' + encodeURIComponent(filter) + '&key=' + encodeURIComponent(env.VWORLD_KEY) + '&domain=' + encodeURIComponent('https://www.citymap4.com');
-    const r = await fetch(q, { headers: { Referer: 'https://www.citymap4.com/' } }), j = await r.json(), s = j && j.response;
-    if (!s || s.status === 'ERROR') throw new Error((s && s.error && s.error.text) || 'vworld error');
+    const s = await vw(env, 'size=100&page=1&data=LP_PA_CBND_BUBUN&geomFilter=' + encodeURIComponent(filter));
     if (s.status === 'NOT_FOUND') return [];
     return (s.result.featureCollection.features || []).map((f) => ({ pnu: f.properties.pnu, addr: f.properties.addr, geom: f.geometry }));
   };
@@ -100,10 +97,7 @@ async function foot(env, lat, lng, r) {
   if (!env.VWORLD_KEY) throw new Error('Cloudflare에 비밀 값 VWORLD_KEY가 없습니다');
   const dy = r / 111000, dx = r / (111000 * Math.cos(lat * Math.PI / 180)), out = [];
   for (let page = 1; page <= 3; page++) {
-    const q = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&size=1000&page=' + page + '&data=LT_C_SPBD' +
-      '&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=BOX(' + [lng - dx, lat - dy, lng + dx, lat + dy].map((v) => v.toFixed(6)).join(',') + ')&key=' + encodeURIComponent(env.VWORLD_KEY) + '&domain=' + encodeURIComponent('https://www.citymap4.com');
-    const res = await fetch(q, { headers: { Referer: 'https://www.citymap4.com/' } }), j = await res.json(), s = j && j.response;
-    if (!s || s.status === 'ERROR') throw new Error((s && s.error && s.error.text) || 'vworld error');
+    const s = await vw(env, 'size=1000&page=' + page + '&data=LT_C_SPBD&geomFilter=BOX(' + [lng - dx, lat - dy, lng + dx, lat + dy].map((v) => v.toFixed(6)).join(',') + ')');
     if (s.status === 'NOT_FOUND') break;
     for (const f of s.result.featureCollection.features || []) {
       const p = f.properties || {};
@@ -119,17 +113,36 @@ async function pano(lat, lng, r) {
   const q = 'https://rv.map.kakao.com/roadview-search/v2/nodes?PX=' + lng + '&PY=' + lat + '&RAD=' + r + '&PAGE_SIZE=50&INPUT=wgs&TYPE=w&SERVICE=glpano';
   const res = await fetch(q, { headers: { Referer: 'https://map.kakao.com/', 'User-Agent': 'Mozilla/5.0' } }), txt = await res.text();
   let j; try { j = JSON.parse(txt.replace(/^[^({]*\(|\);?\s*$/g, '')); } catch (e) { throw new Error('응답을 읽지 못함 ' + res.status); }
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), raw = [];
   const walk = (o) => {
     if (!o || typeof o !== 'object') return;
     if (Array.isArray(o)) { o.forEach(walk); return; }
     const path = o.img_path || o.imgPath || o.path;
     if (typeof path === 'string' && /^\/\d{4}\//.test(path)) {
       const x = +(o.wgsx || o.wgs_x || o.lng || o.lon || o.x || o.wphotox), y = +(o.wgsy || o.wgs_y || o.lat || o.y || o.wphotoy);
-      if (!seen.has(path)) { seen.add(path); out.push({ path, pan: +(o.pan || o.Pan || 0), lng: x > 120 && x < 135 ? x : null, lat: y > 30 && y < 45 ? y : null, date: String(o.shot_date || o.shotDate || o.date || '').slice(0, 10), id: o.id || o.panoid || '' }); }
+      if (!seen.has(path)) { seen.add(path); if (out.length < 2) raw.push(o); out.push({ path, pan: +(o.pan ?? o.Pan ?? o.panAngle ?? o.pan_angle ?? o.direction ?? o.dir ?? o.angle ?? o.heading ?? o.yaw ?? 0), lng: x > 120 && x < 135 ? x : null, lat: y > 30 && y < 45 ? y : null, date: String(o.shot_date || o.shotDate || o.date || '').slice(0, 10), id: o.id || o.panoid || '' }); }
     }
     Object.values(o).forEach(walk);
   };
   walk(j);
-  return { lat, lng, r, count: out.length, panos: out };
+  return { lat, lng, r, count: out.length, panos: out, raw };
+}
+
+// 브이월드 데이터 API 부르기: https/http · 도메인 값 두 가지를 차례로 시도한다(브이월드가 일부 요청을 끊으면 Cloudflare 가 'error code: 520' 을 돌려준다)
+async function vw(env, params) {
+  const tries = [], last = {};
+  for (const base of ['https://api.vworld.kr', 'http://api.vworld.kr']) for (const dom of ['https://www.citymap4.com', 'www.citymap4.com']) tries.push([base, dom]);
+  for (const [base, dom] of tries) {
+    const q = base + '/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&crs=EPSG:4326&geometry=true&attribute=true&' + params +
+      '&key=' + encodeURIComponent(env.VWORLD_KEY) + '&domain=' + encodeURIComponent(dom);
+    let res, txt = '';
+    try { res = await fetch(q, { headers: { Referer: 'https://www.citymap4.com/', 'User-Agent': 'Mozilla/5.0 (compatible; archimap-api)' } }); txt = await res.text(); }
+    catch (e) { last.msg = String(e && e.message || e); last.at = base + ' ' + dom; continue; }
+    let j; try { j = JSON.parse(txt); } catch (e) { last.msg = 'HTTP ' + res.status + ' ' + txt.slice(0, 120); last.at = base + ' ' + dom; continue; }
+    const s = j && j.response;
+    if (!s) { last.msg = 'no response ' + txt.slice(0, 120); last.at = base; continue; }
+    if (s.status === 'ERROR') { last.msg = (s.error && (s.error.code + ' ' + s.error.text)) || 'ERROR'; last.at = base + ' ' + dom; if (/INCORRECT_KEY|INVALID_KEY|KEY/.test(last.msg) && dom.startsWith('www')) break; continue; }
+    return s;
+  }
+  throw new Error('브이월드: ' + last.msg + ' (' + last.at + ')');
 }
