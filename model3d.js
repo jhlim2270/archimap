@@ -15209,6 +15209,8 @@
     kitG = makeKit(); kitM = makeKit(); kitS = makeKit(); kit = kitS;
     var g = new T.Group(), mg = new T.Group(), info = M.build(mg, shot && shot.opts) || {};
     g.add(mg); flushKit(kitS, mg); kit = kitG; mg.traverse(function (o) { o.userData.subject = true; });
+    var rg = REGH[id], regK = 1;   // 건축물대장 높이에 맞추기(돌려보기만. 구도는 카메라 자리가 모형 치수에 맞춰져 있어 그대로 둔다)
+    if (!shot && rg && rg.heit > 0 && info.h > 0 && !M.noOrbit) { regK = rg.heit / info.h; if (regK > .8 && regK < 1.25 && Math.abs(regK - 1) > .015) { mg.scale.y = regK; info.h = rg.heit; } else regK = 1; }
     if (shot) { shot.props(g, mg, shot); kit = kitM; flushKit(kitM, mg); kit = kitG; flushKit(kitG, g); clearView(g, info); mirrorSky = !!shot.reflect && !T.Water; if (mirrorSky) { var mir = mg.clone(); mir.scale.y = -1; g.add(mir); } var ws = shot.water; if (ws && T.Water && ws.lake) { var lw = makeWater(ws.rect ? new T.PlaneGeometry(2, 2) : new T.CircleGeometry(1, 72), ws); lw.scale.set(ws.lake[2], ws.lake[3], 1); lw.position.set(ws.lake[0], ws.y, ws.lake[1]); g.add(lw); } } else mirrorSky = false;
     scene.add(g); current = g;
     span = Math.max(info.h || 200, info.minSpan || 120);
@@ -15234,7 +15236,8 @@
     else { controls.enabled = true; camera.position.copy(home.pos); controls.target.copy(home.target); controls.update(); }
     box.classList.toggle('shot', !!shot); box.classList.remove('free');
     box.querySelector('#m3dFree').setAttribute('aria-pressed', 'false');
-    note.textContent = shot ? shot.say + ' 주변 건물과 지형은 어림해서 놓은 것이라 실제 사진과 차이가 있어요.' : '끌어서 돌리기 · 두 손가락 벌리기 또는 휠로 확대 · 두 손가락으로 끌기(마우스는 오른쪽 버튼)로 옮기기 · 형태를 단순화한 모형이에요';
+    note.textContent = shot ? shot.say + ' 주변 건물과 지형은 어림해서 놓은 것이라 실제 사진과 차이가 있어요.' : '끌어서 돌리기 · 두 손가락 벌리기 또는 휠로 확대 · 두 손가락으로 끌기(마우스는 오른쪽 버튼)로 옮기기 · 형태를 단순화한 모형이에요' +
+      (rg && rg.heit ? ' · 건축물대장: ' + (rg.grnd ? '지상 ' + rg.grnd + '층' + (rg.ugrnd ? '·지하 ' + rg.ugrnd + '층' : '') + ' · ' : '') + '높이 ' + (Math.round(rg.heit * 10) / 10) + ' m' + (regK !== 1 ? ' (모형 높이를 이 값에 맞춤)' : '') : '');
     sunId = id; setLight(light); if (sunOn) sunApply(); else sunInfo(); resize();
   }
   function open(id, si) {
@@ -15270,7 +15273,9 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('on')) close(); });
   window.addEventListener('resize', resize);
 
+  var REGH = {};   // 건축물대장 값(사이트가 MODEL3D.reg 로 넘긴다)
   window.MODEL3D = {
+    reg: function (id, r) { if (id && r) REGH[id] = r; },
     has: function (id) { return Object.prototype.hasOwnProperty.call(MODELS, id); },
     button: function (id) {
       return MODELS[id] && !MODELS[id].noOrbit ? '<div class="sec">3D 모형</div><button type="button" class="m3dbtn" data-m3d="' + id + '"><span>3D 모형으로 돌려 보기</span><small>' + MODELS[id].fact + '</small></button>' : '';

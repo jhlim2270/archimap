@@ -144,6 +144,14 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
 .facts div{padding:8px 10px;font-size:14px;line-height:1.35}
 .facts div+div{border-left:1.5px solid var(--line)}
 .facts b{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;color:var(--mut);margin-bottom:3px}
+.bld{border:2px solid var(--ink);border-top:0;background:var(--card)}
+.bld .bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 10px;border-bottom:1.5px solid var(--line);font-size:12px}
+.bld .bh b{font-weight:900;letter-spacing:.18em;font-size:12px}.bld .bh span{font:500 10.5px var(--mono);color:var(--mut);text-align:right}
+.bld .bg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bld .bg div{padding:7px 10px;font-size:14px;line-height:1.3;font-weight:700}.bld .bg div+div{border-left:1.5px solid var(--line)}
+.bld .bg small{display:block;font:500 10px var(--mono);letter-spacing:.06em;color:var(--mut);margin-bottom:2px;font-weight:500}.bld .bg i{font-style:normal;font-weight:400;font-size:11.5px;color:var(--mut)}
+@media(max-width:560px){.bld .bg{grid-template-columns:repeat(3,minmax(0,1fr))}.bld .bg div:nth-child(4){border-left:0}.bld .bg div:nth-child(n+4){border-top:1.5px solid var(--line)}}
+.bld p{margin:0;padding:7px 10px;font-size:12px;color:var(--mut);line-height:1.5}.bld p+p{padding-top:0}
 @media(max-width:440px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.facts div:nth-child(2){grid-column:1/-1;order:3;border-left:0;border-top:1.5px solid var(--line)}}
 .sum{font-size:16.5px;margin:14px 0 0;word-break:keep-all}
 .sec{font:700 11px var(--mono);letter-spacing:.12em;color:var(--mut);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
@@ -924,7 +932,7 @@ function render(b) {
     <div class="kind"><span class="tg ${({b:'bb',v:'vv',r:'rr',m:'mm',n:'nn',j:'jj'})[b.t]}"><span class="${'rmn'.includes(b.t) ? 'sty ' + b.t : ''}">${({b:'BUILDING',v:'VIEWPOINT',r:'BRUTALISM',m:'MODERNISM',n:'MINIMALISM',j:'JANGHAK E&C'})[b.t]}</span></span><span class="tg">${esc(b.r)}</span>${isB ? '' : `<span class="tg">${esc(b.kind)}</span>`}</div>
     <h2>${esc(b.n)}</h2><div class="en">${esc(b.en)} · ${esc(b.c)}</div>
     ${actsHtml(b)}${awHtml(b)}${stnHtml(b)}
-    ${isB ? `<div class="facts"><div><b>YEAR</b>${esc(b.y)}</div><div><b>ARCHITECT</b>${esc(b.a)}</div><div><b>STYLE</b>${esc(b.s)}</div></div>` : ''}
+    ${isB ? `<div class="facts"><div><b>YEAR</b>${esc(b.y)}</div><div><b>ARCHITECT</b>${esc(b.a)}</div><div><b>STYLE</b>${esc(b.s)}</div></div>${bldBox(b)}` : ''}
     <p class="sum">${esc(b.sum)}</p>
     ${isB ? `<div class="sec">건축 포인트</div><ul>${b.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<div class="sec">무엇이 보이나</div><div class="see">${esc(b.see)}</div>`}
     ${window.ARCH && ARCH[b.id] ? `<div class="sec">건축 특징</div><dl class="arch">${ARCH[b.id].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="note" style="margin:6px 0 0">설계·규모·수상 정보는 공개된 기사와 보도자료로 확인한 내용이에요.</p>` : ''}
@@ -939,6 +947,7 @@ function render(b) {
     ${b.w && b.w !== '—' ? `<div class="sec">알아둘 것</div><div class="warn">${esc(b.w)}</div>` : ''}
   </div>`;
   p.scrollTop = 0;
+  bldFill(b);
   refreshPhotos();
 }
 $('#panel').addEventListener('change', ev => {
@@ -1391,6 +1400,50 @@ function stnHtml(b) {
 // ---------- 실시간 도착 정보 (서울시 실시간 지하철 도착정보, 중계 서버 경유) ----------
 const RT_URL = 'https://archimap-subway.a01092721729.workers.dev/'; // Cloudflare Worker 주소. 비어 있으면 '준비 중' 안내만 보여요.
 const RT_SITE = 'https://www.archimap4.com/';
+// ---------- 건축물대장 (국토교통부 건축HUB 표제부, archimap-api 중계 서버 경유) ----------
+// 좌표가 필지를 비켜 가면 BLD_PNU 에 그 장소의 필지 고유번호(19자리)를 적어 바로잡아요. 건축가 이름은 대장에 없어 데이터 파일 값을 그대로 써요.
+const BLD_URL = 'https://archimap-api.a01092721729.workers.dev/';
+const BLD_PNU = {};
+const BLD_SKIP = new Set(['gyeongbok','changdeok','changgyeong','deoksu','jongmyo','sungnyemun','heunginjimun','suwon','bulguksa','donggung','cheomseongdae','busuk','hahoe']);   // 문화재라 대장이 없는 곳
+window.BLDREG = window.BLDREG || {};
+const bldOn = b => isKR(b) && b.t !== 'v' && !BLD_SKIP.has(b.id);
+const bldHost = () => /(^|\.)archimap4\.com$|github\.io$|^localhost$/.test(location.hostname);
+function bldBox(b) { return bldOn(b) ? `<div class="bld" id="bldbox" data-id="${esc(b.id)}"><div class="bh"><b>건축물대장</b><span>국토교통부 건축HUB</span></div><p>불러오는 중…</p></div>` : ''; }
+function bldSum(j) {
+  const it = (j && j.items || []).filter(x => x && (x.tot || x.grnd)); if (!it.length) return null;
+  const main = it.filter(x => /주/.test(x.main || '')), pool = main.length ? main : it, top = pool.slice().sort((a, c) => (c.tot || 0) - (a.tot || 0))[0];
+  const tot = pool.reduce((s, x) => s + (x.tot || 0), 0), use = String(top.use || '').replace(/\D/g, '');
+  return { name: top.name || '', dong: top.dong || '', n: pool.length, purps: top.purps || '', grnd: top.grnd, ugrnd: top.ugrnd, heit: top.heit, tot, totTop: top.tot, year: use.length >= 4 ? +use.slice(0, 4) : null,
+    use: use.length === 8 ? use.slice(0, 4) + '.' + use.slice(4, 6) + '.' + use.slice(6) : use, addr: j.addr || top.road || '' };
+}
+function bldDraw(box, r) {
+  const f = v => v == null || v === 0 ? '—' : v;
+  const area = r.tot >= 10000 ? (r.tot / 10000).toFixed(r.tot >= 100000 ? 1 : 2) + '<i>만 m²</i>' : Math.round(r.tot).toLocaleString('ko-KR') + '<i> m²</i>';
+  box.innerHTML = `<div class="bh"><b>건축물대장</b><span>${esc(r.name || '')}${r.dong ? ' ' + esc(r.dong) : ''}${r.n > 1 ? ` 외 ${r.n - 1}동` : ''}</span></div>
+    <div class="bg"><div><small>사용승인</small>${r.year ? r.year + '<i>년</i>' : '—'}</div><div><small>층수</small>${r.grnd ? '지상 ' + r.grnd : '—'}${r.ugrnd ? `<i> / 지하 ${r.ugrnd}</i>` : ''}</div>
+    <div><small>높이</small>${r.heit ? (Math.round(r.heit * 10) / 10) + '<i> m</i>' : '—'}</div><div><small>주용도</small>${esc(f(r.purps))}</div><div><small>연면적${r.n > 1 ? ' 합계' : ''}</small>${r.tot ? area : '—'}</div></div>
+    <p>${r.use ? '사용승인일 ' + r.use + ' · ' : ''}${esc(r.addr)}. 대장 값은 필지 기준이라 한 필지에 건물이 여럿이면 가장 큰 주건축물을 보여줘요. 건축가는 대장에 없어 위의 자료 값을 써요.</p>`;
+}
+async function bldFill(b) {
+  const box = document.getElementById('bldbox'); if (!box || !b || box.dataset.id !== b.id) return;
+  const key = 'am-bld:' + b.id; let j = null;
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 30 * 864e5) j = c.j; } catch (_) {}
+  if (!j) {
+    if (!bldHost()) { box.querySelector('p').innerHTML = `건축물대장 정보는 <a href="${RT_SITE}#${esc(b.id)}" target="_blank" rel="noopener">archimap4.com</a>에서 볼 수 있어요.`; return; }
+    try {
+      const r = await fetch(BLD_URL + 'bld?' + (BLD_PNU[b.id] ? 'pnu=' + BLD_PNU[b.id] : 'lat=' + b.lat + '&lng=' + b.lng));
+      j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.status);
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), j })); } catch (_) {}
+    } catch (e) { if (box.isConnected) box.querySelector('p').textContent = '건축물대장 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; return; }
+  }
+  const r = bldSum(j);
+  if (!box.isConnected || box.dataset.id !== b.id) return;
+  if (!r) { box.querySelector('p').textContent = '이 자리(필지)에서 건축물대장을 찾지 못했어요. 좌표가 건물에서 조금 비켜 있거나 대장이 없는 건축물일 수 있어요.'; return; }
+  window.BLDREG[b.id] = r; try { localStorage.setItem('am-bldy', JSON.stringify(Object.fromEntries(Object.entries(window.BLDREG).map(([k, v]) => [k, v.year])))); } catch (_) {}
+  if (window.MODEL3D && MODEL3D.reg) MODEL3D.reg(b.id, { heit: r.heit, grnd: r.grnd, ugrnd: r.ugrnd });
+  bldDraw(box, r);
+  if (window.onBldYear) window.onBldYear();
+}
 const RT_LINES = { '1001': '1호선', '1002': '2호선', '1003': '3호선', '1004': '4호선', '1005': '5호선', '1006': '6호선', '1007': '7호선', '1008': '8호선', '1009': '9호선',
   '1061': '경의중앙선', '1063': '경의중앙선', '1065': '공항철도', '1067': '경춘선', '1075': '수인분당선', '1077': '신분당선', '1092': '우이신설선', '1093': '서해선', '1081': '경강선', '1032': 'GTX-A', '1094': '신림선' };
 const RT_OK = new Set(Object.values(RT_LINES));
