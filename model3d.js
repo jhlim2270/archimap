@@ -114,6 +114,8 @@
    - 수로 공원(v-songdo. 새로 지은 풍경 sdWorld): sdZc(x) · sdHw(x)(수로 중심선의 z 와 반폭) · sdSd(x, z)(물가까지 거리, 뭍이 +) · sdBank(±1, 뭍 쪽 거리, x0, x1, 간격, y)(물가와 나란한 줄) · sdBare · sdCam(), sdMats(),
                sdTower(g, 유리 재료, x, z, 폭, 깊이, 높이, 돌림, 그림 한 장의 높이 m, 모서리 색, 꼭대기 조명 색)(이름 있는 탑 한 동 — 다른 신도시 풍경에도 쓸 수 있다), sdPosco(모난 유리 탑), sdBridge(g, M, [x, 폭, 솟음], 카메라 다리인가)(활꼴 보행교),
                sdMoon(x, z, 돌림, 색, r)(문보트 · 둥근 보트), sdTribowl(g, M, x, z)(못 위의 뒤집힌 원뿔 셋). 땅은 수로 자리를 뚫은 ShapeGeometry 두 장
+   - 바다와 섬·사장교(v-dolsan. 다른 남해안 전망 스팟에도 쓸 수 있다): dsPoly(닫힌 꺾은선 [x, z], x, z)(가장자리까지 거리, 안쪽이 +), dsLand(x, z)([물가까지 거리, 뭍 번호]) · dsH(바다 위 땅 높이) · dsT(구도 좌표의 땅 높이) · dsCoast()(부드러운 물가 선 둘) ·
+               dsRoads() · dsRoadD, dsMats()(칠한 강판 steel · girder · 케이블 · 콘크리트 — 밤에 색 조명), dsStay(사장교 한 줄: 'A' 꼴 강철 주탑 | 'H' 꼴 콘크리트 주탑), dsBoat(x, z, 길이, 돌림, 0 고깃배 | 1 유람선, r), dsSite(전망 데크와 마당), dsWorld(g)(풍경 전체)
    - 돌려보기 시점(show): 중심 높이는 min(span × .42, 모형 높이 h × .45). h 가 span 의 60 % 보다 낮은 넓은 모형은 12 % 더 물러나 시작한다. 가까이는 span × .1 까지,
      두 손가락 끌기·마우스 오른쪽 끌기로 중심 이동 가능(사용자 요청, 2026-12: 위에서 내려다보는 시점에만 묶여 불편하다고 함). build 가 돌려주는 h 를 실제 높이에 맞게 줄 것.
    - 돌려보기 모형(build)에는 건물에서 60 m 안쪽에 큰 나무를 두지 않는다(처음 시점 카메라가 나무에 묻힌다). 가까운 나무는 props 에서 넣는다.
@@ -866,9 +868,32 @@
              카메라는 동쪽 둘째 다리(SDB 의 넷째: x 318 · 폭 6 m · 솟음 3.5 m) 한가운데, 포스코타워 쪽 난간에서 0.17 m 안쪽(sdCam()). 다리 바닥 + 1.6 m, +x 에서 4도 왼쪽 · 3도 올려 봄. 타워까지 약 620 m. 다음 다리(x 652)가 화면 가운데 멀리 낮게 걸린다.
              지도 데이터가 16–35mm · ref · 밤(N)이라 16mm · 밤으로 두었다. '보이는 것' 셋 가운데 포스코타워 · 수로 반영은 구도에 있고, 트라이볼은 등 뒤 960 m(공원 북서쪽 모퉁이)라 둘러보기로 돌리면 멀리 보인다(설명문에 밝힘).
              공원의 나무는 vwTree 로 심고(sdWorld: 2,400 번 뿌려 sdBare 와 잔디밭 자리를 뺀 만큼) 카메라 둘레의 가까운 나무만 주변(sdCity)에서 viewOpen 으로 걸러 심는다. 수로 위 시야 한가운데는 비어 있다.
+           v-seojangdae(구도 1: 서장대 앞마당 동쪽 난간에서 35mm 로 발아래 숲 비탈 너머 화성행궁과 성 안 마을, 창룡문·연무대·동북공심돈을 잇는 성곽 조명 띠, 플라잉수원 야경),
+           v-dolsan(구도 1: 돌산공원 전망 데크에서 24mm 로 바다를 비스듬히 건너는 돌산대교와 국동항·남산동·구봉산 야경. 둘 다 noOrbit)
+           ※ v-seojangdae·v-dolsan 은 실제 three.js 화면을 확인했다(위 '화면 확인' 방법. 두 구도의 낮·밤, 돌산의 노을, 그리고 서장대를 뒤돌아본 밤 · 85mm 로 창룡문 쪽을 당긴 밤 · 돌산 데크에서 북동쪽(거북선대교)과 북쪽(구항)을 본 밤과 낮은 임시 시점으로 따로 봤다).
+             첫 렌더에서 드러난 문제(둘 다: 발아래 숲 덩이가 바위처럼 크고 허옇게 보임 → 작고 짙게, 시선에 걸리는 자리는 땅에 묻힌 낮은 덩이로 / 서장대: 성곽 조명이 1.4 km 밖에서 한 줄로 읽히지 않음 → 성 안쪽 면의 빛 띠를 덧댐 · 성 밖이 빈 들판 → band 추가 /
+             돌산: 대경도가 국동항을 가림 → 줄이고 남서쪽으로 옮김)를 고친 뒤 다시 확인했다. 기존 장소의 코드와 공용 부품은 하나도 고치지 않았다. 전체 스모크 테스트 통과.
+             아직 거친 곳: 낮에는 발아래 숲 덩이가 여전히 옅은 풀빛의 모난 덩어리로 보이고, 돌산의 해상케이블카 캐빈 불빛은 700 m 밖이라 한두 화소다. 서장대의 성 안 땅은 집 사이가 풀빛이다(seojangCity 의 바닥 그대로).
+           ※ v-seojangdae 의 풍경은 suwon 의 'seojang' 구역(hwSeojang + seojangCity)을 guest() 로 그대로 빌린 것이다(좌표도 같다. 카메라 자리 SJV 가 원점에 오게만 옮겼다). 그 두 함수를 고치면 이 구도도 스모크 테스트와 화면으로 확인할 것.
+             buildVSeojangdae 가 seojangCity 의 성 안 band(낮은 건물 170채)를 vwKill 로 지우고, sjvExtra 가 바둑판 골목의 집(약 1,700채, 행궁동의 기와집 섞음) · 신풍루와 행각·홍살문 · 수원천과 둑길 · 연무대 · 동북공심돈 · 봉돈 ·
+             플라잉수원 · 수원제일교회 · 월드컵경기장 · 광교의 고층 · 성곽 안쪽 면의 빛 띠 · 창룡대로를 덧짓는다. seojangCity 의 화성행궁 전각은 시내 높이(y -85)에 놓여 있어 산자락 땅(hwPdT)에 1~2 m 묻힌다(고치지 않았다. suwon[2] 도 같다).
+             자료로 확인한 것은 서장대가 팔달산 꼭대기의 군사 지휘소이고 사방으로 시내가 보이며 해돋이·야경 자리라는 것뿐이다(성곽·성문의 자리는 suwon 때의 어림 그대로). 연무대·동북공심돈·봉돈·수원천·수원제일교회·플라잉수원·월드컵경기장의
+             자리와 크기, 집과 골목의 배치는 기억에 기댄 어림이다. 실제 화성행궁은 서장대의 동남동쪽(약 285 m 동 · 120 m 남), 창룡문은 동북동쪽 1.4 km 다.
+             카메라는 동쪽 난간(타원 15.3 × 25.5 m)에서 0.35 m 안쪽, 방위 80도 · 8도 숙임. 지도 데이터가 24–70mm · pano · 밤(N)이라 35mm · 밤으로 두었다. '보이는 것' 둘(수원 시내 · 성곽 조명 라인)은 모두 구도에 있다.
+             발아래 숲(sjvCity)은 시선(기울기 -0.2) 아래로만 심는다. hwPdT 를 고치면 이 값도 다시 볼 것.
+           ※ v-dolsan 은 새로 지은 풍경이다(dsWorld. 전부 피사체). 좌표: 전망 데크의 카메라 자리가 원점(데크 바닥 y 0), +x 동쪽 · +z 남쪽, 바다 y -68(DSH). 돌리지 않았다: '노을' 조명의 해(-x, +z = 남서)가 다리 왼쪽 뒤로 진다.
+             자료로 확인한 것: 돌산대교(1984년 12월 준공 · 사장교 · 길이 450 m · 폭 11.7 m · 높이 62 m · 여수시 남산동 ~ 돌산읍 우두리), 거북선대교(2012 여수세계박람회 때 놓은 제2돌산대교, 종화동 쪽 ~ 우두리),
+             여수 해상케이블카(2014년 12월 · 1.5 km · 돌산공원 ~ 자산공원 · 바다 위 약 80 m · 캐빈 50대 가운데 크리스탈 10대 · 편도 약 13분). 그 밖은 모두 기억과 지도 좌표에 기댄 어림이다: 물가 선(DSI · DSM)과 섬(DSE: 장군도 · 대경도 · 소경도 · 오동도),
+             언덕과 산(DSL: 돌산공원 · 예암산 · 구봉산 388 m · 종고산 · 자산 · 마래산 등), 데크가 바다 위 68 m 라는 높이, 다리의 방향(남남동 → 북북서)과 주탑 자리(남쪽 끝에서 85 · 365 m) · A 꼴 강철 주탑과 부챗살 케이블이라는 생김새 · 찻길 높이(바다 위 21 m),
+             조명 색(주탑 초록 · 보강형 보라 · 케이블 흰빛 — 실제는 색이 바뀐다), 거북선대교의 치수와 생김새(H 꼴 주탑 92 m), 케이블카 지주 넷의 자리와 높이, 정류장 건물, 호텔·이순신광장·낭만포차 거리·하멜등대·국동항 잔교와 배의 자리, 큰길(DSR0), 집의 배치(약 4천 채).
+             땅은 dsH(x, z)(바다 위 높이) = min(물가에서 오르는 비탈, 언덕 목록의 최댓값). 물가 선은 꺾은선을 vwCurve 로 부드럽게 이은 것이고(dsCoast), 뭍은 30 m 그물 한 장 + 전망 자리 둘레의 5 m 그물이다(물속 땅은 반사 수면 밑에 숨는다).
+             전망 자리 뒤 마당은 dsHill 이 데크 바닥 바로 밑 높이로 다진다. 사장교는 dsStay(g, M, 두 끝, 찻길 높이, 폭, 주탑 자리, 꼭대기 높이, 'A' | 'H', { lit, piers }), 배는 dsBoat, 닫힌 꺾은선까지의 거리는 dsPoly(안쪽이 +. sjvSd 도 이것을 쓴다).
+             카메라는 데크 바깥 난간에서 0.3 m 안쪽, 바닥 + 1.6 m, 방위 288도 · 6도 숙임. 주탑은 방위 268 · 304도, 265 · 440 m 앞이다. 지도 데이터가 24–70mm · pano · 밤(N)이라 24mm · 밤으로 두었다.
+             '보이는 것' 셋 가운데 돌산대교 · 여수항(국동항과 남산동 쪽)은 구도에 있고, 구항과 해상케이블카는 오른쪽·등 뒤라 둘러보기로 돌리면 보인다(설명문에 밝힘). 발아래 숲(dsCity)은 시선(기울기 -0.31) 아래로만 심는다.
    - 보류한 구도: parkone[1] 더현대 서울 실내 정원, amorepacific[1] 아트리움 내부 (실내 — 나중에 추가)
-   - 다음 차례: (data-views.js) v-seojangdae(구도 1: 수원화성 서장대에서 성곽 조명 라인과 수원 시내 야경. suwon 의 'seojang' 구역을 빌린다 — 같은 자리의 구도가 suwon 에 이미 있으니 그것과 견주어 볼 것)
-     → v-dolsan → v-omokdae → v-seongsan → v-montparnasse → …
+   - 다음 차례: (data-views.js) v-omokdae(구도 1: 전주 오목대에서 한옥마을 기와지붕과 전동성당. jeondong 의 build 와 hnKit 한옥 묶음을 빌릴 수 있다) → v-seongsan(광치기 해변에서 성산일출봉. glasshouse 의 sjPeak 참고)
+     → v-montparnasse → v-sacrecoeur → …
+     ※ 2026-12-21: 예약 실행에서 GitHub 저장소(jhlim2270/archimap)에 접근할 수 없어 사이트(www.archimap4.com)가 v-dreamforest 앞에서 멈춰 있다(아티팩트만 갱신됨). 사용자에게 알렸다 — 저장소 권한이 붙은 새 예약 작업으로 바꿔야 한다.
      ※ sewoon[0](세운상가 항목의 24mm 해 질 녘 구도)은 종묘 숲과 가로수가 허옇게 뜨고 먼 산이 옅다(2026-12 에 실제 화면으로 확인). 고칠지는 사용자에게 물을 것 — 고친다면 build 를 buildVSewoonroof, props 를 sewoonroofCity 로 바꾸기만 하면 된다(좌표와 카메라 자리가 같다).
    ========================================================================== */
 // 3D 모형 보기: 대표 건물 몇 개를 단순화해 만든 모형을 전체 화면으로 띄운다.
@@ -963,7 +988,9 @@
     'v-igidae': { name: '이기대 해안 산책로', fact: '부산 남구 용호동 장산봉(225 m) 자락의 해안 절벽을 따라가는 산책로(오륙도 해맞이공원 ~ 동생말 4.7 km, 구름다리 5개) · 북쪽 끝 동생말 전망대에서 바다 건너 광안대교(7.42 km)와 그 뒤 황령산·금련산, 해운대 마린시티의 초고층 주거동과 엘시티 · 동생말 ~ 어울마당 1.26 km 는 밤 10시까지 암반과 구름다리에 조명', build: buildVIgidae, noOrbit: true },
     'v-gwangalli': { name: '광안리 해변', fact: '수영만 안쪽으로 활처럼 휜 모래 해변(약 1.4 km) · 정면 바다 위를 광안대교(7.42 km, 가운데 900 m 현수교, 주탑 약 105 m)가 가로지르는 부산의 대표 야경 · 왼쪽으로 해운대 마린시티, 오른쪽으로 이기대 · 토요일 밤의 드론 라이트쇼(약 10분, 하루 2회)와 가을의 불꽃축제 · 해변로의 카페와 식당 불빛', build: buildVGwangalli, noOrbit: true },
     'v-thebay': { name: '더베이101', fact: '해운대 동백섬 들머리의 요트 클럽 겸 복합 문화 공간(2014년 개장) · 운촌항 물 건너 마린시티의 초고층 주거동 — 두산위브더제니스(80층 · 301 m 등 세 동)와 해운대 아이파크(72층 · 292 m 등 세 동) — 이 정면에 서고, 그 불빛이 요트 계류장의 잔잔한 물에 비치는 야경 · 비 온 뒤 건물 뒤 공터의 물웅덩이 반영 사진으로도 이름난 곳 · 왼쪽 멀리 광안대교', build: buildVTheBay, noOrbit: true },
-    'v-songdo': { name: '송도 센트럴파크', fact: '인천 송도국제도시 한가운데의 공원(2009년 개장, 약 41만 ㎡) · 바닷물을 끌어들인 수로(길이 1.8 km · 최대 폭 110 m)가 공원을 길게 가로지르고 수상택시와 문보트가 다닌다 · 수로 끝에 포스코타워 송도(305 m · 68층), 양옆으로 더샵 퍼스트월드(64층)와 더샵 센트럴파크의 초고층 주거동이 늘어서 잔잔한 물에 비친다 · 서쪽 끝에 세 개의 그릇 꼴 트라이볼과 G타워, 남동쪽에 한옥마을', build: buildVSongdo, noOrbit: true }
+    'v-songdo': { name: '송도 센트럴파크', fact: '인천 송도국제도시 한가운데의 공원(2009년 개장, 약 41만 ㎡) · 바닷물을 끌어들인 수로(길이 1.8 km · 최대 폭 110 m)가 공원을 길게 가로지르고 수상택시와 문보트가 다닌다 · 수로 끝에 포스코타워 송도(305 m · 68층), 양옆으로 더샵 퍼스트월드(64층)와 더샵 센트럴파크의 초고층 주거동이 늘어서 잔잔한 물에 비친다 · 서쪽 끝에 세 개의 그릇 꼴 트라이볼과 G타워, 남동쪽에 한옥마을', build: buildVSongdo, noOrbit: true },
+    'v-seojangdae': { name: '수원화성 서장대', fact: '팔달산(해발 약 128 m) 꼭대기의 군사 지휘소 서장대(화성장대) 앞 · 성 안팎이 사방으로 내려다보여 해돋이와 야경 자리로 이름났다 · 발아래 동쪽으로 화성행궁과 행궁동의 낮은 집, 그 둘레를 약 5.7 km 성곽의 조명이 한 바퀴 감싸 돌고, 장안문·화홍문·창룡문·팔달문과 연무대·동북공심돈, 창룡문 밖의 헬륨 기구 플라잉수원이 보인다', build: buildVSeojangdae, noOrbit: true },
+    'v-dolsan': { name: '여수 돌산공원', fact: '돌산대교 남쪽 끝 언덕의 공원 · 발아래로 돌산대교(1984년 준공, 길이 450 m · 폭 11.7 m · 높이 62 m 의 사장교, 밤마다 색이 바뀌는 조명)가 여수반도 남산동으로 건너가고, 그 뒤로 국동항과 여수 구시가의 불빛, 구봉산이 놓인다 · 오른쪽으로 장군도와 구항, 거북선대교(2012), 공원에서 자산공원까지 1.5 km 바다를 건너는 여수 해상케이블카(2014, 캐빈 50대 가운데 10대가 바닥이 유리인 크리스탈)', build: buildVDolsan, noOrbit: true }
   };
 
   var css = document.createElement('style');
@@ -9185,6 +9212,323 @@
     var c = sdCam(); guest(g, function (s) { sdWorld(s); }, -c[0], -c[1], 0).position.y = -SDD;
     return { h: 20, base: -4, core: 8, minSpan: 2400, wide: 2.2, ground: HCW, groundY: SDW - SDD };
   }
+  // ---------- 수원화성 서장대 (v-seojangdae): 팔달산 꼭대기 서장대 동쪽 난간에서 성 안 마을과 화성행궁, 시내를 감싸 도는 성곽 조명 ----------
+  // 풍경은 suwon 의 'seojang' 구역(hwSeojang + seojangCity)을 그대로 빌리고 sjvExtra 가 성 안을 촘촘히 채운다. 좌표는 hwSeojang 그대로(서장대가 원점, +x 동쪽, +z 남쪽, 꼭대기 y 0, 시내 y -85).
+  // SJV: 카메라 자리(동쪽 난간 타원에서 0.35 m 안쪽, 방위 80도를 보는 자리). SJVP: 성곽이 도는 선(seojangCity 의 LP 와 같다) + 팔달산 쪽을 닫는 점.
+  var SJV = [14.3, -7.1],
+    SJVP = [[16, -660], [30, -720], [300, -900], [620, -960], [900, -900], [1000, -860], [1060, -840], [1300, -570], [1400, -250], [1390, 150], [1250, 430], [900, 650], [660, 705], [420, 700], [150, 690], [-38, 660]];
+  function sjvSd(x, z) { return dsPoly(SJVP, x, z); }   // 성곽 선까지 거리(성 안이 +)
+  function sjvStreamX(z) { return 1000 - 40 * ss(-860, 690, z) + 26 * Math.sin(z * .0045); }   // 수원천의 x (화홍문 → 남수문)
+  function sjvExtra(g) {
+    var Y = -85, r = rnd(17961), L = { a: [], b: [], gable: [], mural: [] }, P = palParts(), M = hwMats(), F = fortMat(), ix, iz, x, z, px, pz, w, dd, h, i, k, q, m, sx;
+    // --- 성 안 마을(행궁동·남창동·북수동·매향동): 바둑판 골목의 낮은 집. 골목 가로등은 밤에만 보인다
+    for (ix = 0, x = 474; x < 1410; x += 24, ix++) for (iz = 0, z = -950; z < 700; z += 20, iz++) {
+      if (sjvSd(x, z) < 26) continue;
+      if (x < 606 && z > -22 && z < 102) continue;                                                     // 화성행궁 광장
+      if (Math.abs(x - 640) < 15 || Math.abs(z + 150) < 10 || Math.abs(z - 300) < 10) continue;         // 정조로 · 동서 길 둘
+      sx = sjvStreamX(z); if (Math.abs(x - sx) < 17) continue;                                         // 수원천
+      if (Math.sqrt((x - 1290) * (x - 1290) + (z + 430) * (z + 430)) < 62) continue;                   // 연무대(동장대) 마당
+      if (ix % 6 === 0 || iz % 7 === 0) { if ((ix * 3 + iz) % 3 === 0) put('nglow', x, Y + 6.5, z, 1.2, .6, 1.2, 0, (ix + iz) % 3 ? 0xffc98a : 0xf1f5ff); else if (r() < .22) vwTree(x, Y + .1, z, 2.4 + r() * 1.4, r, r() < .25 ? 'ginkgo' : null); continue; }
+      px = x + (r() - .5) * 5; pz = z + (r() - .5) * 4; w = 24 * (.55 + r() * .22); dd = 20 * (.55 + r() * .2); h = (1 + Math.floor(r() * 3.2)) * 2.8 + .3;
+      if (h < 4 && r() < .5) {                                                                         // 행궁동의 기와집: 낮은 벽 + 맞배 기와지붕
+        L.b.push([px, Y, pz, w, 3.1, dd, 0, 0x4c463c]); L.gable.push([px, Y + 3.1, pz, w + 1.2, 1.9, dd + 1.4, 0, 0x16181b]);
+      } else {
+        L[h < 4 ? 'b' : 'a'].push([px, Y, pz, w, h, dd, 0, HLC[Math.floor(r() * HLC.length)]]);
+        if (r() < .4) L.gable.push([px, Y + h, pz, w + .5, 1.2 + r() * .8, dd + .6, 0, HLR[Math.floor(r() * HLR.length)]]);
+        else { put('box', px, Y + h, pz, w + .25, .25, dd + .25, 0, [0x12381f, 0x173f29, 0x3a3d3a, 0x12381f, 0x2e3230][Math.floor(r() * 5)]); if (r() < .5) put('box', px + (r() - .5) * (w - 3), Y + h + .25, pz + (r() - .5) * (dd - 3), 2.4, 2, 2.2, 0, 0x4f4c45); }
+        if (r() < .13) put('nglow', px, Y + h * .5, pz + dd / 2 + .2, Math.min(w * .6, 5), .9, .2, 0, SIGNS[Math.floor(r() * SIGNS.length)]);
+      }
+    }
+    hillFlush(g, L);
+    // --- 화성행궁: 정문 신풍루(2층 누문)와 좌우 행각, 안쪽 봉수당·낙남헌의 처마 등, 광장의 바닥 등과 홍살문
+    boxUV(boxAt(g, 6, 4.4, 20, F, 470, Y, 40), 3, 1.5); hall(g, { x: 470, y: Y + 4.4, z: 40, w: 15, d: 6, bays: 3, rot: Math.PI / 2, roofH: 3.2 });
+    [-1, 1].forEach(function (s) {
+      boxAt(g, 5, 3.6, 34, P.panel, 468, Y, 40 + s * 28); matbae(g, { x: 468, z: 40 + s * 28, y: Y + 3.6, L: 35, D: 6.4, rise: 1.9, over: 1.2, rot: Math.PI / 2 });
+      put('nglow', 472.4, Y + .3, 40 + s * 11, .6, .3, .6, 0, 0xffe2b0); put('nglow', 472.4, Y + .3, 40 + s * 30, .6, .3, .6, 0, 0xffe2b0);
+      put('box', 556, Y, 40 + s * 3.2, .34, 7.4, .34, 0, 0x8b2e22);
+    });
+    put('box', 556, Y + 6.1, 40, .26, .26, 7.4, 0, 0x8b2e22); put('box', 556, Y + 5.3, 40, .22, .22, 7, 0, 0x8b2e22); for (k = -3; k <= 3; k++) put('box', 556, Y + 5.3, 40 + k * .9, .1, 1.5, .1, 0, 0x8b2e22);   // 홍살문
+    [[400, 40, 46], [350, 40, 36], [376, 8, 30], [376, 72, 30], [432, -12, 26], [432, 92, 26]].forEach(function (e, n) { for (k = -2; k <= 2; k++) { if (n < 2) put('nglow', e[0] + 5, Math.max(Y, hwPdT(e[0], e[1])) + 3.6, e[1] + k * e[2] / 5, .22, .34, .9, 0, 0xffcf8a); else put('nglow', e[0] + k * e[2] / 5, Math.max(Y, hwPdT(e[0], e[1])) + 3.6, e[1] + 4.6, .9, .34, .22, 0, 0xffcf8a); } });
+    for (i = 0; i < 9; i++) { vwTree(612, Y + .1, -16 + i * 14, 3 + r(), r, i % 3 ? null : 'pine'); if (i % 2) lamp(608, Y + .1, -9 + i * 14, 6, Math.PI, true); }
+    // --- 수원천: 화홍문에서 남수문까지 성 안을 남북으로 가로지르는 개울과 양쪽 둑길의 버드나무·가로등
+    q = []; for (z = -850; z <= 690; z += 22) q.push([sjvStreamX(z), Y + .2, z]);
+    sweep(g, q, [[-6, 0], [6, 0]], smat('water', 1, 6), 12, 12).castShadow = false; sweep(g, q, [[-11.5, .25], [-6, 0]], smat('pave', 1, 1), 6, 6).castShadow = false; sweep(g, q, [[6, 0], [11.5, .25]], smat('pave', 1, 1), 6, 6).castShadow = false;
+    q.forEach(function (p, n) { [-1, 1].forEach(function (s) { if ((n + (s > 0 ? 1 : 0)) % 2) vwTree(p[0] + s * 13.6, Y + .3, p[2], 3 + r() * 1.3, r, null); else put('nglow', p[0] + s * 12.6, Y + 4.4, p[2], .5, .3, .5, 0, 0xffe0a6); }); if (n % 12 === 6) { put('box', p[0], Y + .2, p[2], 25, 1.1, 5, 0, 0xa7a297); put('nglow', p[0], Y + 1.4, p[2] + 2.6, 22, .14, .14, 0, 0xffe2b0); } });
+    // --- 동쪽 성벽의 이름난 시설: 연무대(동장대)와 활터 잔디, 동북공심돈(둥근 전돌 망루), 봉돈(봉수 굴뚝 다섯)
+    boxAt(g, 96, .12, 70, smat('grass', 12, 9), 1290, Y, -430).castShadow = false; boxAt(g, 26, 1.2, 14, P.stone, 1318, Y, -430);
+    hall(g, { x: 1318, y: Y + 1.2, z: -430, w: 20, d: 9, bays: 5, open: true, rot: Math.PI / 2, roofH: 3.6 }); for (k = -1; k <= 1; k++) put('nglow', 1304, Y + .3, -430 + k * 9, .6, .3, .6, 0, 0xffe2b0);
+    m = cyl(g, 5.2, 6, 20, litStone(0x8d8478, .42), 1352, Y, -505, 20); boxUV(m, 8, 6); cyl(g, 6.2, 6.2, .5, P.stone, 1352, Y + 20, -505, 20); hall(g, { x: 1352, y: Y + 20.5, z: -505, w: 5.4, d: 4.4, bays: 2, roofH: 2.2, s: .8 });
+    for (k = 0; k < 14; k++) { q = k / 14 * 6.283; put('box', 1352 + Math.cos(q) * 5.9, Y + 20.5, -505 + Math.sin(q) * 5.9, 1.7, 1, .4, Math.PI / 2 - q, 0x8f8b82); }
+    boxUV(boxAt(g, 6, 7.4, 22, litStone(0x8a8073, .4), 1392, Y + 4, 140), 5, 2); for (k = -2; k <= 2; k++) { cyl(g, .9, 1.5, 3.1, M.brick, 1392, Y + 11.4, 140 + k * 4.2, 10); put('nglow', 1387.6, Y + 4.3, 140 + k * 4.2, .5, .3, .5, 0, 0xffd08a); }
+    // --- 플라잉수원(창룡문 밖의 계류식 헬륨 기구): 밤에는 등불처럼 빛난다
+    m = new T.Mesh(new T.SphereGeometry(11, 24, 16), new T.MeshStandardMaterial({ color: 0xf3ead6, roughness: .7, emissive: 0xffe9b8, emissiveIntensity: 0 })); lamps.push([m.material, .95]); m.position.set(1520, Y + 118, -350); m.scale.set(1, 1.12, 1); g.add(m);
+    cyl(g, 3.4, 2.6, 1.3, std(0x30343a, .6, .4), 1520, Y + 100.5, -350, 16); for (k = 0; k < 8; k++) { q = k / 8 * 6.283; rod(g, [1520 + Math.cos(q) * 8.6, Y + 110.5, -350 + Math.sin(q) * 8.6], [1520 + Math.cos(q) * 3.2, Y + 101.8, -350 + Math.sin(q) * 3.2], .05, std(0x2b2d30, .6)); }
+    rod(g, [1520, Y + 100.5, -350], [1520, Y + .5, -350], .07, std(0x2b2d30, .6)); disc(g, 17, 17, smat('pave', 5, 5), 1520, Y + .14, -350); put('nglow', 1520, Y + .4, -350, 3, .3, 3, 0, 0xfff1cf); put('glow', 1520, Y + 131, -350, .7, .7, .7, 0, 0xff3b30);
+    // --- 성 밖 동쪽 언덕의 수원제일교회(종탑 전망대)와 지동 벽화마을
+    m = litStone(0x9a8f84, .34); boxUV(boxAt(g, 22, 15, 42, m, 1560, Y, 250), 3, 1); boxUV(boxAt(g, 10, 40, 10, m, 1560, Y, 224), 1, 4); cyl(g, 0, 6.4, 13, std(0x39444a, .6, .3), 1560, Y + 40, 224, 4).rotation.y = Math.PI / 4;
+    put('nglow', 1560, Y + 53, 224, .3, 3.4, .3, 0, 0xfff1cf); put('nglow', 1560, Y + 55, 224, 2, .3, .3, 0, 0xfff1cf); for (k = 0; k < 4; k++) { q = ro(1560, 224, 5.1, 0, k * Math.PI / 2); put('nglow', q[0], Y + 33, q[1], .2, 3.6, 2.2, k * Math.PI / 2, 0xffd08a); }
+    // --- 먼 동쪽: 수원월드컵경기장(날개 꼴 지붕)과 광교의 초고층
+    m = litStone(0xdcdfe0, .3); cyl(g, 118, 110, 24, m, 2950, Y, -620, 40).scale.z = .84; cyl(g, 132, 118, 3, std(0xf1f3f4, .5, .2), 2950, Y + 24, -620, 40).scale.z = .84; [-1, 1].forEach(function (s) { quad(g, [2950 - 120, Y + 27, -620 + s * 112], [2950 + 120, Y + 27, -620 + s * 112], [2950 + 96, Y + 47, -620 + s * 62], [2950 - 96, Y + 47, -620 + s * 62], m, 1, 1); });
+    for (k = 0; k < 28; k++) { q = k / 28 * 6.283; put('nglow', 2950 + Math.cos(q) * 126, Y + 26, -620 + Math.sin(q) * 106, 3, 1.2, 3, 0, 0xf1f5ff); }
+    band(g, { n: 30, type: 'office,apt,apt', x: [4200, 5600], z: [-2700, -700], h: [120, 190], seed: 17962, y: Y, scale: .8 });
+    band(g, { n: 60, type: 'apt,low,low', x: [1470, 2700], z: [-200, 900], h: [30, 60], seed: 17963, y: Y, avoid: [[1560, 240, 40], [1520, -350, 40]] });
+    // --- 성곽 조명: 성 안쪽 면을 비추는 따뜻한 빛의 띠(멀리서도 한 줄로 읽히게 seojangCity 의 발치 등 위에 덧댄다)
+    for (i = 0; i < SJVP.length - 1; i++) {
+      var wa = SJVP[i], wb = SJVP[i + 1], wl = Math.sqrt((wb[0] - wa[0]) * (wb[0] - wa[0]) + (wb[1] - wa[1]) * (wb[1] - wa[1])), wn = Math.max(1, Math.round(wl / 30)), wr = Math.atan2(-(wb[1] - wa[1]), wb[0] - wa[0]);
+      for (k = 0; k < wn; k++) { x = wa[0] + (wb[0] - wa[0]) * (k + .5) / wn; z = wa[1] + (wb[1] - wa[1]) * (k + .5) / wn; if (hwPdT(x, z) > Y + 3) continue; put('nglow', x, Y + 1.2, z, wl / wn + .4, 4.4, 4.6, wr, 0xb98a4e); put('nglow', x, Y + 5.6, z, wl / wn + .4, .9, 4.8, wr, 0xffd9a0); }
+    }
+    band(g, { n: 130, type: 'apt,low,low,office', x: [1500, 4100], z: [-2700, 1700], h: [30, 80], seed: 17964, y: Y, avoid: [[1560, 240, 60], [1520, -350, 60], [2950, -620, 170]] });
+    // --- 창룡대로(성 밖 동쪽)와 팔달로의 차량 궤적
+    strip(g, [1470, Y + .12, -1000], [1445, Y + .12, 900], 16, .2, smat('road', 1, 1), 16);
+    vwGlow(g, [[1466, Y + .8, -1000], [1441, Y + .8, 900]], [-5, -2], 0, 0xff3524, .22); vwGlow(g, [[1474, Y + .8, -1000], [1449, Y + .8, 900]], [2, 5], 0, 0xfff1cf, .22);
+    for (k = -940; k <= 880; k += 70) lamp(1480 - (k + 1000) * .0132, Y + .1, k, 9, Math.PI, true);
+  }
+  function buildVSeojangdae(g) {   // 카메라 자리(동쪽 난간 바로 뒤)가 원점에 오게 옮긴다(돌리지 않는다). 성 안의 성긴 낮은 건물(seojangCity 의 band)은 지우고 sjvExtra 가 골목 마을로 다시 채운다
+    var city = guest(g, function (s) { hwSeojang(s); seojangCity(s); }, -SJV[0], -SJV[1], 0);
+    vwKill(city, function (x, z) { return x > 300 && x < 1460 && z > -1000 && z < 760; });
+    guest(g, function (s) { sjvExtra(s); }, -SJV[0], -SJV[1], 0);
+    return { h: 20, base: -4, core: 8, minSpan: 2400, wide: 2.2, ground: 0x556b4a, groundY: -85.05 };
+  }
+  function sjvCity(g, s) {   // 발아래 팔달산 동쪽 비탈의 숲(시선 아래로만)과 난간 옆 소나무. 구도 좌표는 카메라 자리(SJV)가 원점이고 풍경은 돌리지 않았다
+    var r = rnd(17971), i, a, d, x, z, wx, wz, y, f, top, sz, n = 0;
+    for (i = 0; i < 16000; i++) {
+      wx = -10 + r() * 440; wz = -520 + r() * 1040; d = Math.sqrt(wx * wx + wz * wz * .2); if (d < 24 || d > 432) continue; if (wx < 16 && Math.abs(wz) < 30) continue;
+      x = wx - SJV[0]; z = wz - SJV[1]; y = hwPdT(wx, wz); f = Math.sqrt(x * x + z * z); if (f < 13) continue;
+      top = 1.6 - .2 * f - 1.2; sz = Math.min(1.7 + f / 42, 5) * (.7 + r() * .5); if (y + sz * 1.05 > top) sz = (top - y) / 1.05; if (sz < .7) { sz = .9 + r() * .6; y -= sz * .5; }
+      put('leaf', x, y + sz * .45, z, sz, sz * (.62 + r() * .3), sz, r() * 3, hsl(.27 + (r() - .5) * .07, .36 + r() * .14, .035 + r() * .035)); n++;
+    }
+    [[9, -31, 5.5], [3, -38, 6], [12, 21, 5.5], [5, 30, 6.5], [-2, -30, 5]].forEach(function (t) { tree(t[0] - SJV[0], hwPdT(t[0], t[1]) - .2, t[1] - SJV[1], t[2], r, 'pine'); });
+  }
+
+  // ---------- 여수 돌산공원 (v-dolsan): 돌산대교 남쪽 언덕의 전망 데크에서 돌산대교와 여수 구시가·국동항, 등 뒤 오른쪽의 거북선대교와 해상케이블카 ----------
+  // 좌표: 전망 데크의 카메라 자리가 원점(데크 바닥이 y 0), +x 가 동쪽, +z 가 남쪽. 바다 y -DSH(데크가 바다 위 68 m 라고 봄).
+  // 뭍은 꺾은선 둘(DSI: 돌산도 북쪽 · DSM: 여수반도 남쪽)을 부드럽게 이은 물가 선과 타원 섬(DSE: 장군도 · 대경도 · 소경도 · 오동도)이고, 땅 높이는 dsH(x, z)(바다 위 높이) = 물가에서 오르는 비탈과 언덕 목록 DSL 가운데 낮은 쪽.
+  // DSB: 돌산대교의 남쪽 끝 · 북쪽 끝(450 m, 주탑은 남쪽 끝에서 85 m · 365 m). DSG: 거북선대교. DSK: 해상케이블카의 돌산 정류장 · 자산 정류장.
+  var DSH = 68, DSC = null,
+    DSI = [[-700, 3200], [-650, 1500], [-560, 700], [-430, 330], [-320, 120], [-262, 34], [-200, -20], [-130, -75], [-40, -108], [60, -112], [170, -95], [300, -70], [420, -85], [560, -150], [700, -230], [860, -290], [960, -270], [1050, -180], [1200, -60], [1500, 100], [1900, 500], [2300, 1200], [2600, 3200]],
+    DSM = [[-3400, -760], [-2200, -520], [-1600, -380], [-1100, -330], [-750, -300], [-520, -318], [-420, -330], [-385, -318], [-330, -340], [-240, -420], [-150, -560], [-90, -700], [-40, -790], [60, -830], [250, -838], [450, -850], [600, -900], [740, -990], [860, -1060], [1000, -1120], [1150, -1200], [1350, -1250], [1500, -1500], [1700, -2000], [2200, -2600], [3400, -3100], [3400, -5600], [-3400, -5600]],
+    DSE = [[150, -470, 86, 62, 27], [-1950, 800, 520, 640, 78], [-1190, 1080, 170, 250, 38], [2380, -1460, 230, 330, 44]],
+    DSL = [[25, 35, 210, 76.07], [330, 270, 330, 96], [-330, 500, 270, 92], [800, 160, 360, 118], [300, 1150, 700, 190], [1500, 950, 700, 170], [-200, 1950, 900, 250], [1300, 2500, 1100, 330],
+           [-480, -570, 290, 96], [-1950, -1300, 1200, 388], [220, -1680, 620, 220], [1150, -1430, 250, 104], [1400, -3050, 1300, 385], [-900, -2700, 1200, 335], [-2700, -2900, 1300, 300]],
+    DSB = [[-229, 89], [-403, -345]], DSG = [[905, -282], [765, -1004]], DSK = [[400, 150], [1120, -1400]],
+    DSR0 = [[[[-2400, -610], [-1600, -440], [-1100, -385], [-750, -352], [-520, -366], [-420, -378], [-330, -402], [-250, -472], [-180, -592], [-120, -722], [-60, -834], [60, -872], [250, -880], [450, -892], [600, -942], [740, -1032], [860, -1102], [1000, -1162], [1150, -1242]], 12, 44, .5],
+            [[[0, -866], [-30, -1300], [-90, -1800], [-100, -2500]], 14, 50, .55], [[[-2400, -1150], [-1200, -930], [-300, -960], [400, -1120], [1100, -1560]], 12, 60, .5],
+            [[[-229, 89], [-200, 180], [-120, 300], [60, 420], [400, 520], [900, 560], [1500, 720]], 11, 48, .45], [[[400, 520], [620, 300], [760, 60], [880, -150], [905, -282]], 10, 48, .4]], DSRP = null;
+  function dsPoly(P, x, z) {   // 닫힌 꺾은선 P([x, z])까지의 거리. 안쪽이 +
+    var i, j, a, b, inside = false, best = 1e18, dx, dz, t, px, pz, d;
+    for (i = 0, j = P.length - 1; i < P.length; j = i++) {
+      a = P[j]; b = P[i];
+      if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+      dx = b[0] - a[0]; dz = b[1] - a[1]; t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz + 1e-9))); px = a[0] + dx * t - x; pz = a[1] + dz * t - z; d = px * px + pz * pz; if (d < best) best = d;
+    }
+    return (inside ? 1 : -1) * Math.sqrt(best);
+  }
+  function dsCoast() {   // 부드럽게 이은 물가 선 둘(끝의 먼 모서리는 그대로 둔다): [돌산도, 여수반도]
+    if (DSC) return DSC;
+    function sm(P, n) { var o = vwCurve(P.slice(0, n).map(function (p) { return [p[0], 0, p[1]]; }), 45).map(function (p) { return [p[0], p[2]]; }); return o.concat(P.slice(n)); }
+    return (DSC = [sm(DSI, DSI.length), sm(DSM, DSM.length - 2)]);
+  }
+  function dsLand(x, z) {   // [물가까지 거리(뭍이 +), 뭍 번호(0 돌산도 · 1 여수반도 · 2~ 섬)]
+    var C = dsCoast(), best = -1e9, id = -1, i, e, v;
+    if (z > -420 || x > 500) { v = dsPoly(C[0], x, z); if (v > best) { best = v; id = 0; } }
+    if (z < -150) { v = dsPoly(C[1], x, z); if (v > best) { best = v; id = 1; } }
+    for (i = 0; i < DSE.length; i++) { e = DSE[i]; v = (1 - Math.sqrt(Math.pow((x - e[0]) / e[2], 2) + Math.pow((z - e[1]) / e[3], 2))) * Math.min(e[2], e[3]); if (v > best) { best = v; id = 2 + i; } }
+    return [best, id];
+  }
+  function dsHill(x, z) {   // 언덕 목록 가운데 가장 높은 값. 전망 자리 뒤 마당(카메라에서 15 m 뒤가 한가운데)은 데크 바닥 바로 밑 높이로 평평하게 다진다
+    var h = 3.4, i, e, d, v; for (i = 0; i < DSL.length; i++) { e = DSL[i]; d = Math.sqrt((x - e[0]) * (x - e[0]) + (z - e[1]) * (z - e[1])) / e[2]; if (d < 1) { v = e[3] * (1 - ss(0, 1, d)); if (v > h) h = v; } }
+    if (h > DSH - .25) h = DSH - .25 + (h - DSH + .25) * ss(24, 50, Math.sqrt((x - 14.3) * (x - 14.3) + (z - 4.6) * (z - 4.6)));
+    return h;
+  }
+  function dsH(x, z) {   // 바다 위 땅 높이(물속은 -)
+    var q = dsLand(x, z), sd = q[0], e;
+    if (sd <= 0) return Math.max(-7, sd * .6 - .6);
+    if (q[1] >= 2) { e = DSE[q[1] - 2]; return Math.min(1.2 + sd * .9, 1.5 + e[4] * ss(0, .7, sd / Math.min(e[2], e[3]))); }
+    return Math.min(1.9 + sd * .8, dsHill(x, z));
+  }
+  function dsT(x, z) { return dsH(x, z) - DSH; }
+  function dsRoads() {   // 큰길의 부드러운 중심선([x, y, z])과 폭 · 가로등 간격 · 밤 궤적 굵기
+    if (DSRP) return DSRP;
+    return (DSRP = DSR0.map(function (e) { var P = vwCurve(e[0].map(function (p) { return [p[0], 0, p[1]]; }), 26); P.forEach(function (p) { p[1] = Math.max(2.2, dsH(p[0], p[2])) - DSH + .3; }); return [P, e[1], e[2], e[3]]; }));
+  }
+  function dsRoadD(x, z) { var R = dsRoads(), best = 1e9, i, k, P, d; for (i = 0; i < R.length; i++) { P = R[i][0]; for (k = 0; k < P.length; k++) { d = (P[k][0] - x) * (P[k][0] - x) + (P[k][2] - z) * (P[k][2] - z); if (d < best) best = d; } } return Math.sqrt(best); }
+  function dsMats() {
+    if (mcache.ds) return mcache.ds;
+    var M = {}, c, x, i, k, r = rnd(6841);
+    c = cvs(256, 256); x = c.getContext('2d'); x.fillStyle = '#d8c98f'; x.fillRect(0, 0, 256, 256);                          // 주탑·보강형의 칠한 강판: 이음 줄과 리벳, 녹물 자국. 한 장이 2.4 m
+    x.strokeStyle = 'rgba(90,76,40,.55)'; x.lineWidth = 2; for (i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(256, i * 64); x.stroke(); } for (i = 0; i <= 2; i++) { x.beginPath(); x.moveTo(i * 128, 0); x.lineTo(i * 128, 256); x.stroke(); }
+    x.fillStyle = 'rgba(70,58,30,.6)'; for (i = 0; i < 4; i++) for (k = 0; k < 16; k++) { x.fillRect(k * 16 + 6, i * 64 + 5, 3, 3); x.fillRect(k * 16 + 6, i * 64 + 56, 3, 3); }
+    for (i = 0; i < 260; i++) { x.fillStyle = 'rgba(' + (r() < .5 ? '120,84,40' : '255,250,225') + ',' + (.04 + r() * .08) + ')'; x.fillRect(r() * 256, r() * 256, 2 + r() * 3, 6 + r() * 26); }
+    M.steel = new T.MeshStandardMaterial({ map: ctex(c), roughness: .6, metalness: .25, emissive: 0x35e8a8, emissiveIntensity: 0, side: T.DoubleSide }); lamps.push([M.steel, .95]);
+    M.girder = new T.MeshStandardMaterial({ map: ctex(c), roughness: .6, metalness: .25, color: 0xbfc4c4, emissive: 0xa468ff, emissiveIntensity: 0, side: T.DoubleSide }); lamps.push([M.girder, .7]);
+    M.cable = new T.MeshStandardMaterial({ color: 0xe9e4d2, roughness: .5, metalness: .4, emissive: 0xffe9b0, emissiveIntensity: 0 }); lamps.push([M.cable, .8]);
+    c = cvs(256, 256); x = c.getContext('2d'); x.fillStyle = '#a9a69c'; x.fillRect(0, 0, 256, 256);                          // 교각·호안의 콘크리트: 거푸집 줄눈, 물때. 한 장이 4 m
+    x.strokeStyle = 'rgba(60,58,52,.5)'; x.lineWidth = 2; for (i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(256, i * 64); x.stroke(); } for (i = 0; i <= 2; i++) { x.beginPath(); x.moveTo(i * 128 + (i % 2) * 20, 0); x.lineTo(i * 128 + (i % 2) * 20, 256); x.stroke(); }
+    for (i = 0; i < 300; i++) { x.fillStyle = 'rgba(' + (r() < .6 ? '40,44,40' : '240,238,228') + ',' + (.04 + r() * .09) + ')'; x.fillRect(r() * 256, r() * 256, 2 + r() * 5, 5 + r() * 30); }
+    M.conc = new T.MeshStandardMaterial({ map: ctex(c), roughness: .95, emissive: 0xffd9a0, emissiveIntensity: 0, side: T.DoubleSide }); lamps.push([M.conc, .16]);
+    M.pylon2 = new T.MeshStandardMaterial({ map: ctex(c), roughness: .9, color: 0xe6e6e0, emissive: 0x7ab8ff, emissiveIntensity: 0, side: T.DoubleSide }); lamps.push([M.pylon2, .75]);
+    M.cable2 = new T.MeshStandardMaterial({ color: 0xf1f1ea, roughness: .5, metalness: .4, emissive: 0xdfeaff, emissiveIntensity: 0 }); lamps.push([M.cable2, .6]);
+    M.land = smat('grass', 1, 1); M.land.color = new T.Color(0x34432a);
+    M.glass = glass({ floors: 4, bays: 9, hue: .56, sat: .3, light: .42 });
+    return (mcache.ds = M);
+  }
+  // 사장교 한 줄. a, b: [x, z] 두 끝 · y: 찻길 윗면 · w: 폭 · tw: 주탑 자리(a 에서 잰 거리 둘) · top: 주탑 꼭대기 높이 · kind 'A'(다리 축에서 보면 A 꼴로 모이는 강철 주탑 — 돌산대교) | 'H'(곧은 콘크리트 기둥 둘 — 거북선대교)
+  function dsStay(g, M, a, b, y, w, tw, top, kind, o) {
+    var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.sqrt(dx * dx + dz * dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux, rot = Math.atan2(-dz, dx), sea = -DSH, A = { pos: [], uv: [], idx: [] }, C = { pos: [], uv: [], idx: [] }, G = { pos: [], uv: [], idx: [] },
+      steel = kind === 'A' ? M.steel : M.pylon2, cab = kind === 'A' ? M.cable : M.cable2, i, k, s, t, m, n, P;
+    function pt(sv, sd, yy) { return [a[0] + ux * sv + nx * sd, yy, a[1] + uz * sv + nz * sd]; }
+    P = [pt(0, 0, y), pt(L, 0, y)];
+    // 보강형: 찻길 판 + 양옆 강상자 거더 + 7.5 m 마다 가로보 + 난간과 가로등
+    strip(g, pt(0, 0, y - .25), pt(L, 0, y - .25), w, .5, smat('road', 1, 1), w); [-1, 1].forEach(function (q) { accBeam(G, pt(0, q * (w / 2 - .6), y - 1.5), pt(L, q * (w / 2 - .6), y - 1.5), 2.2); accBeam(G, pt(0, q * (w / 2 + .15), y + .5), pt(L, q * (w / 2 + .15), y + .5), .16); });
+    for (s = 3; s < L; s += 7.5) { accBeam(G, pt(s, -w / 2 + .6, y - 2), pt(s, w / 2 - .6, y - 2), .7); [-1, 1].forEach(function (q) { p3 = pt(s, q * (w / 2 + .15), y); put('metal', p3[0], p3[1], p3[2], .09, .95, .09, rot, 0x6d7175); }); }
+    var p3; m = accMesh(g, G, kind === 'A' ? M.girder : M.conc); m.castShadow = true;
+    for (s = 18, k = 0; s < L; s += 36, k++) { p3 = pt(s, (k % 2 ? 1 : -1) * (w / 2 - .3), y); lamp(p3[0], p3[1], p3[2], 8, rot + (k % 2 ? Math.PI / 2 : -Math.PI / 2), true); }
+    vwLine('nglow', P, -w / 2 - .3, -.9, o.lit, .28, .2); vwLine('nglow', P, w / 2 + .3, -.9, o.lit, .28, .2);
+    vwGlow(g, P, [-w / 4 - .5, -w / 4 + .7], .7, 0xff3524, .2); vwGlow(g, P, [w / 4 - .7, w / 4 + .5], .7, 0xfff1cf, .2);
+    // 양 끝 교대와 옆 경간의 교각
+    [0, L].forEach(function (sv, e) { p3 = pt(sv + (e ? 9 : -9), 0, 0); boxUV(boxAt(g, 18, y - sea + .5, w + 3, M.conc, p3[0], sea - 1.5, p3[2], rot), 4, Math.max(1, Math.round((y - sea) / 4))); });
+    // 주탑과 케이블
+    tw.forEach(function (sv, ti) {
+      var back = ti ? L - sv : sv, main = (tw[1] - tw[0]) / 2, nb = kind === 'A' ? 6 : 8, hw = kind === 'A' ? 9.4 : w / 2 + 2.4, tk = kind === 'A' ? 2.4 : 3.4;
+      p3 = pt(sv, 0, 0); boxUV(boxAt(g, 12, 5.2, hw * 2 + 8, M.conc, p3[0], sea - 2, p3[2], rot), 3, 1);                                                                 // 물 위 기초
+      put('glow', pt(sv, hw + 3.2, 0)[0], sea + 3.4, pt(sv, hw + 3.2, 0)[2], .4, .4, .4, 0, 0xff3b30); put('glow', pt(sv, -hw - 3.2, 0)[0], sea + 3.4, pt(sv, -hw - 3.2, 0)[2], .4, .4, .4, 0, 0x35ff6a);
+      [-1, 1].forEach(function (q) {
+        if (kind === 'A') { accBeam(A, pt(sv, q * hw, sea + 3), pt(sv, q * 1.1, top - 3), tk); }
+        else { accBeam(A, pt(sv, q * hw, sea + 3), pt(sv, q * hw, top), tk); }
+      });
+      if (kind === 'A') {
+        accBeam(A, pt(sv, 0, top - 4), pt(sv, 0, top), 3); accBeam(A, pt(sv, -hw * .86, y - 3.2), pt(sv, hw * .86, y - 3.2), 2); t = (top - 3 - (y + 15)) / (top - 6 - sea); accBeam(A, pt(sv, -hw * t - .6, y + 15), pt(sv, hw * t + .6, y + 15), 1.5);
+        put('glow', pt(sv, 0, 0)[0], top + .2, pt(sv, 0, 0)[2], .5, .5, .5, 0, 0xff3b30);
+      } else {
+        accBeam(A, pt(sv, -hw, y - 3.4), pt(sv, hw, y - 3.4), 2.6); accBeam(A, pt(sv, -hw, top - 9), pt(sv, hw, top - 9), 2.6); accBeam(A, pt(sv, -hw, y + (top - y) * .5), pt(sv, hw, y + (top - y) * .5), 2);
+        [-1, 1].forEach(function (q) { put('glow', pt(sv, q * hw, 0)[0], top + .2, pt(sv, q * hw, 0)[2], .5, .5, .5, 0, 0xff3b30); });
+      }
+      for (k = 1; k <= nb; k++) [-1, 1].forEach(function (q) {
+        var yt = top - 4 - (k - 1) * (kind === 'A' ? 1.5 : 3), xt = kind === 'A' ? q * (1.1 + (top - 3 - yt) / (top - 6 - sea) * (hw - 1.1)) * 1 : q * hw, de = kind === 'A' ? q * (w / 2 - .2) : q * (w / 2 + .2);
+        accBeam(C, pt(sv, xt, yt), pt(sv + (ti ? 1 : -1) * back * (nb + 1 - k) / (nb + .4), de, y + .4), .16);                 // 뒤 경간
+        accBeam(C, pt(sv, xt, yt), pt(sv + (ti ? -1 : 1) * main * (nb + 1 - k) / (nb + .7), de, y + .4), .16);                 // 가운데 경간
+      });
+    });
+    m = accMesh(g, A, steel); m.castShadow = true; n = accMesh(g, C, cab); n.castShadow = false;
+    if (o.piers) o.piers.forEach(function (sv) { p3 = pt(sv, 0, 0); boxUV(boxAt(g, 3, y - 2 - sea + 1.5, w - 1, M.conc, p3[0], sea - 1.5, p3[2], rot), 1, 4); });
+  }
+  function dsBoat(x, z, len, rot, kind, r) {   // 배 한 척(바다 y -DSH). kind 0: 작은 고깃배(조타실과 집어등) · 1: 유람선·여객선(2층 선실과 창 불빛)
+    var y = -DSH, c = kind ? 0xf1f1ee : [0xe9e7e0, 0x2f62ad, 0xf1f1ee, 0x1f6a5a][Math.floor(r() * 4)], q;
+    put('box', x, y - .2, z, len, len * .11 + .5, len * .26, rot, c); put('box', x, y + len * .11 + .3, z, len * .98, .12, len * .27, rot, kind ? 0x24303a : 0x8b2e22);
+    if (kind) { put('box', x, y + len * .11 + .3, z, len * .74, 2.4, len * .22, rot, 0xdfe3e6); put('box', x, y + len * .11 + 2.7, z, len * .5, 2.2, len * .2, rot, 0xf1f1ee); put('nglow', x, y + len * .11 + 1.2, z, len * .75, .5, len * .225, rot, 0xffd98a); put('nglow', x, y + len * .11 + 3.5, z, len * .51, .45, len * .205, rot, 0xffe9c0); }
+    else { q = ro(x, z, -len * .22, 0, rot); put('box', q[0], y + len * .11 + .3, q[1], len * .26, 1.9, len * .2, rot, 0xf1f1ee); put('metal', x, y + len * .11 + .3, z, .08, 3.4, .08, 0, 0x4a4f54); put('nglow', x, y + len * .11 + 3.4, z, len * .5, .12, .12, rot, 0xfff6d8); put('glow', q[0], y + len * .11 + 2.3, q[1], .2, .2, .2, 0, 0xff3b30); }
+  }
+  function dsSite(g, M) {   // 돌산공원 전망 자리: 나무 데크(카메라는 바깥 난간에서 0.3 m 안쪽), 뒤 마당과 돌산대교 준공기념탑, 팔각정, 주차장, 가까운 땅
+    var th = -1.885, cx = .951 * 3.1 - .2, cz = .309 * 3.1 + .6, r = rnd(6851), i, k, q, P = palParts(), plank = smat('plank', 4, 2), fr = std(0x4a4f54, .5, .5), deck;
+    hwGrid(g, hwSeq(-150, 110, 52), hwSeq(-140, 130, 54), function (x, z) { return dsT(x, z) + .12; }, M.land, 6);
+    deck = guest(g, function (s) {
+      boxAt(s, 16, .5, 7, plank, 0, -.5, 0).castShadow = false; boxAt(s, 16.3, .28, .3, std(0x4a3a2c, .9), 0, -.62, 3.5);
+      for (i = -3; i <= 3; i++) [2.9, .4].forEach(function (z) { var p = hcTo([i * 2.5, z], th), yy = dsT(cx + p[0], cz + p[1]); put('box', i * 2.5, yy - 1, z, .36, Math.max(.3, -.5 - yy + 1), .36, 0, 0x4a3a2c); });
+      railing(s, [-7.9, 0, 3.4], [7.9, 0, 3.4], 1.15, fr, 1.3); railing(s, [-7.9, 0, 3.4], [-7.9, 0, -3.1], 1.15, fr, 1.3); railing(s, [7.9, 0, 3.4], [7.9, 0, -3.1], 1.15, fr, 1.3);
+      [-5.6, 5.2].forEach(function (x) { put('metal', x, 0, 2.7, .14, 1.25, .14, 0, 0x4a4f54); put('metal', x, 1.25, 2.7, .34, .3, .56, 0, 0xb9bcbf); });
+      bench(-4.4, 0, -2.3, 0); bench(4.4, 0, -2.3, 0); put('nglow', -7.7, .06, 0, .14, .1, 6, 0, 0xffe2b0); put('nglow', 7.7, .06, 0, .14, .1, 6, 0, 0xffe2b0);
+    }, cx, cz, th);
+    function at(lx, lz) { var p = hcTo([lx, lz], th); return [cx + p[0], cz + p[1]]; }
+    // 뒤 마당(박석)과 준공기념탑(1984): 세모꼴로 모이는 콘크리트 기둥 셋과 고리
+    q = at(0, -17); disc(g, 15, 12, smat('pave', 7, 6), q[0], dsT(q[0], q[1]) + .2, q[1]).rotation.z = th;
+    q = at(-9, -20); k = dsT(q[0], q[1]); cyl(g, 3.4, 3.8, .9, M.conc, q[0], k, q[1], 20); [0, 1, 2].forEach(function (n) { var a = n * 2.094 + .5; rod(g, [q[0] + Math.cos(a) * 2.4, k + .9, q[1] + Math.sin(a) * 2.4], [q[0] + Math.cos(a) * .5, k + 15, q[1] + Math.sin(a) * .5], .34, litStone(0xdad6ca, .4)); });
+    cyl(g, 1.5, 1.5, .5, std(0xb9a36a, .5, .6), q[0], k + 10.4, q[1], 20); put('nglow', q[0] + 2.9, k + 1, q[1], .5, .3, .5, 0, 0xffe2b0); put('nglow', q[0] - 2.9, k + 1, q[1], .5, .3, .5, 0, 0xffe2b0);
+    q = at(13, -25); pavilion(g, q[0], dsT(q[0], q[1]), q[1], th, 6.4, 6.4, 1, true);
+    [[-12, -9], [12, -9], [-3, -29], [20, -15], [-19, -22]].forEach(function (e, n) { q = at(e[0], e[1]); lamp(q[0], dsT(q[0], q[1]) + .1, q[1], 4.6, th + n, true); });
+    [[-5, -9.5], [5, -9.5], [0, -27]].forEach(function (e) { q = at(e[0], e[1]); bench(q[0], dsT(q[0], q[1]) + .14, q[1], th + (e[1] < -20 ? Math.PI : 0)); });
+    // 주차장과 올라오는 길(동쪽)
+    q = at(34, -44); boxAt(g, 46, .14, 24, smat('road', 3, 2), q[0], dsT(q[0], q[1]) + .22, q[1], th).castShadow = false; for (i = 0; i < 9; i++) { k = at(16 + i * 4.4, -40); if (r() < .7) car(k[0], dsT(q[0], q[1]) + .36, k[1], th + Math.PI / 2, r); }
+  }
+  function dsWorld(g) {
+    var M = dsMats(), r = rnd(6861), sea = -DSH, C = dsCoast(), R = dsRoads(), L = { a: [], b: [], gable: [], mural: [] }, ix, iz, x, z, y, h, q, d, w, dd, st, px, pz, i, k, gx, gz, gl, far, a, b, P, e, s, m, n, t;
+    // --- 땅: 가까이는 촘촘히, 멀리는 성기게. 물속 땅은 반사 수면 밑에 숨는다
+    hwGrid(g, [-6400, -5000, -4000, -3300].concat(hwSeq(-2800, -1500, 26), hwSeq(-1470, 1260, 91), hwSeq(1300, 2800, 30), [3400, 4200, 5200, 6400]), [-6400, -5200, -4300, -3600].concat(hwSeq(-3100, -1500, 32), hwSeq(-1470, 720, 73), hwSeq(770, 2400, 30), [3000, 3800, 5000, 6400]), dsT, M.land, 9);
+    // --- 물가: 뭍 둘의 호안(카메라에서 3 km 안)과 항구의 불빛
+    C.forEach(function (c, ci) {
+      for (i = 0; i < c.length - 1; i++) {
+        a = c[i]; b = c[i + 1]; x = (a[0] + b[0]) / 2; z = (a[1] + b[1]) / 2; if (x * x + z * z > 9e6 || Math.abs(x) > 3300) continue; d = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])); if (d < 1) continue; t = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+        put('box', x, sea - 1.6, z, d + 1.2, 3.5, 3.2, t, 0x77736a);
+        k = ci ? (x > -1750 && x < 1250) : (x > 250 && x < 1100) || (x > -470 && x < -240);
+        if (k) put('nglow', x, sea + 5.2, z, 1, .5, 1, 0, ci && x > 200 && x < 760 ? [0xff6a4d, 0xffd24d, 0xff8a3d][i % 3] : i % 4 ? 0xffe0a6 : 0xf1f5ff);
+      }
+    });
+    // --- 큰길: 해안로 · 중앙로 · 좌수영로 · 돌산로
+    R.forEach(function (e2) { vwRoad(g, e2[0], e2[1], { skirt: 1.5, lamp: e2[2], th: e2[3] }); });
+    // --- 돌산대교(1984, 450 m · 폭 11.7 m · 높이 62 m 사장교)와 거북선대교(2012)
+    dsStay(g, M, DSB[0], DSB[1], sea + 21, 11.7, [85, 365], sea + 62, 'A', { lit: 0xc48bff, piers: [42, 408] });
+    dsStay(g, M, DSG[0], DSG[1], sea + 33, 20, [222, 512], sea + 92, 'H', { lit: 0x8fd0ff, piers: [70, 140, 590, 660] });
+    // --- 여수 해상케이블카(2014, 1.5 km): 돌산 정류장 ↔ 자산 정류장. 바다 위 80 m 안팎으로 건넌다
+    a = DSK[0]; b = DSK[1]; var kx = b[0] - a[0], kz = b[1] - a[1], kl = Math.sqrt(kx * kx + kz * kz), ya = dsT(a[0], a[1]) + 9, yb = dsT(b[0], b[1]) + 9, TW = [.1, .27, .66, .86], TY = [sea + 92, sea + 98, sea + 96, sea + 104], KP = [[a[0], ya, a[1]]];
+    TW.forEach(function (tv, n2) { KP.push([a[0] + kx * tv, TY[n2], a[1] + kz * tv]); }); KP.push([b[0], yb, b[1]]);
+    P = []; for (i = 0; i < KP.length - 1; i++) { n = Math.max(2, Math.round(Math.sqrt(Math.pow(KP[i + 1][0] - KP[i][0], 2) + Math.pow(KP[i + 1][2] - KP[i][2], 2)) / 22)); for (k = 0; k < n; k++) { t = k / n; s = (i === 0 || i === KP.length - 2) ? 0 : (i === 2 ? 22 : 7); P.push([KP[i][0] + (KP[i + 1][0] - KP[i][0]) * t, KP[i][1] + (KP[i + 1][1] - KP[i][1]) * t - s * 4 * t * (1 - t), KP[i][2] + (KP[i + 1][2] - KP[i][2]) * t]); } } P.push(KP[KP.length - 1]);
+    vwLine('metal', P, -2.6, 0, 0x2b2f33, .14, .14); vwLine('metal', P, 2.6, 0, 0x2b2f33, .14, .14);
+    for (i = 1; i < KP.length - 1; i++) { q = KP[i]; y = Math.max(sea, dsT(q[0], q[2])); t = Math.atan2(-kz, kx); put('metal', q[0], y, q[2], 2.6, q[1] - y, 2.6, t, 0xe9ebec); put('metal', q[0], q[1], q[2], 1.2, 1, 8.4, t, 0xe9ebec); put('glow', q[0], q[1] + 1.2, q[2], .5, .5, .5, 0, 0xff3b30); if (dsH(q[0], q[2]) < 0) put('box', q[0], sea - 2, q[2], 9, 4.5, 9, t, 0x8f8a80); }
+    for (i = 3, k = 0; i < P.length - 3; i += 2, k++) { q = offLine(P, k % 2 ? 2.6 : -2.6, 0)[i]; t = Math.atan2(-kz, kx); put('metal', q[0], q[1] - 1.5, q[2], .08, 1.5, .08, 0, 0x2b2f33); put('box', q[0], q[1] - 3.7, q[2], 2, 2.2, 1.9, t, k % 5 === 0 ? 0xcfe6f1 : [0xd9372c, 0x2a5fa8, 0xf1f1ee, 0xe0b23a][k % 4]); put('nglow', q[0], q[1] - 3.3, q[2], 2.5, 1.2, 2.4, t, k % 5 === 0 ? 0x9fe8ff : 0xffe9c0); }
+    [a, b].forEach(function (p, n2) { y = dsT(p[0], p[1]); t = Math.atan2(-kz, kx); faceUV(boxAt(g, 34, 13, 22, M.glass, p[0], y - 1, p[1], t), 2, 1, 1); boxAt(g, 37, .8, 25, std(0x4a4f54, .6, .3), p[0], y + 12, p[1], t); put('nglow', p[0], y + 12.9, p[1], 30, .3, .3, t, n2 ? 0x9fe8ff : 0xffb070); });
+    // --- 이름 있는 건물: 돌산 우두리의 호텔 둘, 여수 구항의 호텔과 이순신광장, 종포해양공원 낭만포차 거리의 차양
+    [[820, -175, 30, 22, 82, .3], [905, -140, 28, 20, 70, -.2], [-60, -905, 36, 22, 58, 0], [330, -925, 30, 20, 46, 0], [-640, -420, 34, 22, 52, .2], [-1260, -470, 40, 22, 44, 0]].forEach(function (e2) { building(g, 'office', e2[0], dsT(e2[0], e2[1]) - .5, e2[1], e2[2], e2[4], e2[3], e2[5], r); });
+    boxAt(g, 120, .14, 60, smat('pave', 15, 8), 30, sea + 3.5, -862).castShadow = false; boxAt(g, 26, 5, 7, std(0x3a2f26, .8), 30, sea + 3.6, -845); boxAt(g, 22, 3.4, 6, std(0x4a3a2c, .8), 30, sea + 8.6, -845); put('nglow', 30, sea + 4.2, -841, 24, .5, .2, 0, 0xffd08a);   // 이순신광장의 거북선
+    for (x = 260; x < 740; x += 9) { z = -850 - Math.max(0, x - 450) * .34 - (x > 600 ? (x - 600) * .28 : 0) - 9; put('box', x, sea + 3.5, z, 6, 2.6, 5, 0, x % 2 ? 0xb3372c : 0xd9a43c); put('nglow', x, sea + 4.3, z + 2.6, 5.4, .9, .2, 0, [0xff6a4d, 0xffd24d, 0xff8a3d, 0xfff1cf][Math.floor(r() * 4)]); }
+    // --- 동네: 여수 구시가와 국동·봉산·남산동(비탈을 타고 오른다), 돌산 우두리와 진두 마을. 골목 가로등은 밤에만 보인다
+    function town(x0, x1, z0, z1, land, hmax) {
+      for (ix = 0, x = x0; x < x1; x += 27, ix++) for (iz = 0, z = z0; z < z1; z += 23, iz++) {
+        q = dsLand(x, z); if (q[1] !== land || q[0] < 15) continue; h = dsH(x, z); if (h > hmax || h < 2.4) continue;
+        if (land === 0 && x * x + z * z < 300 * 300) continue; if (dsRoadD(x, z) < 15) continue; if (Math.abs(x - 30) < 68 && Math.abs(z + 862) < 36) continue;
+        d = Math.sqrt(x * x + z * z); far = d > 1500; y = h - DSH;
+        if (ix % 6 === 0 || iz % 7 === 0) { if ((ix * 3 + iz) % 3 === 0 && (!far || (ix + iz) % 2 === 0)) put('nglow', x, y + 7, z, far ? 2.2 : 1.4, far ? .9 : .65, far ? 2.2 : 1.4, 0, (ix + iz) % 3 ? 0xffc98a : 0xf1f5ff); continue; }
+        if (far && (ix % 2 || iz % 2)) continue;
+        s = far ? 1.75 : 1; px = x + (r() - .5) * 6 * s; pz = z + (r() - .5) * 5 * s; w = 27 * s * (.52 + r() * .22); dd = 23 * s * (.52 + r() * .2); st = 1 + Math.floor(r() * (far ? 4.2 : 3.3));
+        if (h < 7 && r() < (land ? .03 : .012) * (far ? 2 : 1)) { building(g, r() < .65 ? 'apt' : 'office', px, y - .3, pz, 46, 30 + r() * 34, 14, r() < .5 ? 0 : Math.PI / 2, r); continue; }
+        if (!far && h > 5) { gx = dsH(x + 7, z) - dsH(x - 7, z); gz = dsH(x, z + 7) - dsH(x, z - 7); gl = Math.sqrt(gx * gx + gz * gz); if (gl > .4) { hillHouse(L, r, px, pz, w, dd, st, 0, dsT, -gx / gl, -gz / gl); continue; } }
+        L[st === 1 ? 'b' : 'a'].push([px, y, pz, w, st * 2.8 + .3, dd, 0, HLC[Math.floor(r() * HLC.length)]]);
+        if (r() < .4) L.gable.push([px, y + st * 2.8 + .3, pz, w + .5, 1.2 + r() * .8, dd + .6, 0, HLR[Math.floor(r() * HLR.length)]]); else put('box', px, y + st * 2.8 + .3, pz, w + .25, .25, dd + .25, 0, [0x12381f, 0x173f29, 0x3a3d3a, 0x12381f, 0x2e3230][Math.floor(r() * 5)]);
+      }
+    }
+    town(-2900, 1500, -2900, -300, 1, 50); town(230, 1150, -260, 240, 0, 30); town(-470, -240, 110, 520, 0, 26);
+    hillFlush(g, L);
+    // --- 숲: 언덕과 섬(집이 없는 땅)을 짙은 잎 덩이로 덮는다. 멀수록 큰 덩이
+    for (i = 0; i < 30000; i++) {
+      x = -3300 + r() * 6200; z = -3600 + r() * 6200; if (x * x + z * z < 150 * 150) continue; q = dsLand(x, z); if (q[0] < 9) continue; h = dsH(x, z);
+      if (q[1] === 1 && h < 52 && x > -2900 && x < 1500 && z > -2900) continue; if (q[1] === 0 && h < 30 && ((x > 230 && x < 1150 && z < 240) || (x > -470 && x < -240 && z > 110 && z < 520))) continue;
+      if (dsRoadD(x, z) < 12) continue; if (Math.abs(x - DSK[0][0]) < 30 && Math.abs(z - DSK[0][1]) < 24) continue;
+      d = Math.sqrt(x * x + z * z); s = Math.min(26, 3.6 + d / 70) * (.7 + r() * .6);
+      put('leaf', x, h - DSH + s * .32, z, s, s * (.6 + r() * .3), s, r() * 3, hsl(.27 + (r() - .5) * .07, .38 + r() * .12, .055 + r() * .04));
+    }
+    // --- 섬의 시설: 장군도 둘레의 산책로 등과 벚나무, 오동도 방파제와 등대
+    e = DSE[0]; for (k = 0; k < 26; k++) { a = k / 26 * 6.283; put('nglow', e[0] + Math.cos(a) * (e[2] - 5), sea + 2.6, e[1] + Math.sin(a) * (e[3] - 5), .5, .4, .5, 0, 0xffe2b0); put('box', e[0] + Math.cos(a + .12) * (e[2] - 1), sea - 1, e[1] + Math.sin(a + .12) * (e[3] - 1), 21, 2.6, 2.4, -a + Math.PI / 2, 0x8a857a); }
+    strip(g, [1480, sea + 2.4, -1490], [2180, sea + 2.4, -1470], 9, 3, M.conc, 4); for (x = 1500; x < 2180; x += 34) put('nglow', x, sea + 6, -1489 + (x - 1480) * .0286, .5, .4, .5, 0, 0xffe0a6);
+    e = DSE[3]; cyl(g, 2.2, 2.8, 25, std(0xf1f1ee, .7), e[0], sea + e[4], e[1], 12); put('glow', e[0], sea + e[4] + 25.5, e[1], 1.6, 1.6, 1.6, 0, 0xfff6d8);
+    cyl(g, 1.1, 1.5, 10, std(0xc8372c, .7), 720, sea + 2.2, -952, 12); put('glow', 720, sea + 12.4, -952, .9, .9, .9, 0, 0xff5a3a); strip(g, [735, sea + 1.6, -985], [718, sea + 1.6, -948], 4, 2.4, M.conc, 4);   // 하멜등대
+    // --- 배: 국동항에 줄지어 묶인 고깃배, 구항 앞의 유람선과 여객선, 물길을 오가는 배
+    for (i = 0; i < 74; i++) { x = -1820 + r() * 1300; q = -360 + Math.max(0, -1100 - x) * .1 + (x > -750 ? (x + 750) * .0 : 0); z = q + 34 + r() * 120; if (dsLand(x, z)[0] > -8) continue; dsBoat(x, z, 11 + r() * 9, r() < .7 ? Math.PI / 2 + (r() - .5) * .3 : r() * 3, 0, r); }
+    [[-150, -120, 36, .35, 1], [-560, -90, 30, .2, 1], [120, -690, 44, -.1, 1], [380, -760, 30, 0, 1], [-250, -250, 14, .7, 0], [-700, -170, 16, .2, 0], [330, -280, 15, -.3, 0], [560, -520, 26, .5, 1], [-1000, -120, 15, .1, 0], [-420, 20, 13, 1.2, 0], [-900, 250, 16, .8, 0], [840, -640, 15, 1.4, 0]].forEach(function (e2) { dsBoat(e2[0], e2[1], e2[2], e2[3], e2[4], r); });
+    for (x = -1700; x < -900; x += 160) strip(g, [x, sea + .9, -330 + Math.max(0, -1100 - x) * .1 + 6], [x, sea + .9, -330 + Math.max(0, -1100 - x) * .1 + 120], 5, 1.6, M.conc, 4);   // 국동항 잔교
+    // --- 먼 산과 다도해의 섬
+    [[-5200, -3600, 2400, 420], [-6800, 400, 2600, 330], [-4200, 3200, 1900, 260], [600, 6200, 2600, 380], [5200, 2600, 2200, 300], [6200, -2600, 2600, 360], [3200, -6000, 2600, 430], [-1200, -6600, 2800, 470]].forEach(function (e2, n2) { m = mount(g, e2[0], e2[1], e2[2], e2[3], 6870 + n2, 0x0f1c14); m.position.y += sea; });
+    farHills(g, 0, 0, 6880, sea);
+    dsSite(g, M);
+  }
+  function buildVDolsan(g) {   // 좌표가 이미 카메라 자리 기준이다(돌리지 않는다)
+    dsWorld(g);
+    return { h: 20, base: -4, core: 8, minSpan: 2400, wide: 2.2, ground: HCW, groundY: -DSH };
+  }
+  function dsCity(g, s) {   // 데크 발아래 비탈의 숲(다리로 가는 시선 아래로만)과 데크 옆·뒤의 해송, 동백
+    var r = rnd(6891), ax = s.look[0] - s.cam[0], az = s.look[2] - s.cam[2], al = Math.sqrt(ax * ax + az * az), i, a, d, x, z, y, f, l, top, sz;
+    ax /= al; az /= al;
+    for (i = 0; i < 15000; i++) {
+      a = r() * 6.2832; d = 7 + Math.pow(r(), 1.4) * 150; x = Math.cos(a) * d; z = Math.sin(a) * d; if (dsLand(x, z)[0] < 7) continue; f = x * ax + z * az; l = x * -az + z * ax;
+      if (f > -22 && f < 6.5 && Math.abs(l) < 13) continue; if (f <= -22 && f > -62 && Math.abs(l - 12) < 34) continue;                 // 데크 · 마당 · 주차장
+      y = dsT(x, z); sz = Math.min(4, .6 + d / 16) * (.7 + r() * .5);
+      if (f > -2 && Math.abs(l) < f * 2.4 + 12) { top = 1.6 - .31 * Math.max(0, f) - .6; if (y + sz * 1.05 > top) sz = (top - y) / 1.05; if (sz < .7) { sz = .7 + r() * .5; y = Math.min(y - sz * .5, top - sz); } }
+      put('leaf', x, y + sz * .45, z, sz, sz * (.62 + r() * .3), sz, r() * 3, hsl(.27 + (r() - .5) * .08, .38 + r() * .14, .035 + r() * .035));
+    }
+    for (i = 0; i < 70; i++) {
+      a = r() * 6.2832; d = 12 + r() * 70; x = Math.cos(a) * d; z = Math.sin(a) * d; f = x * ax + z * az; l = x * -az + z * ax;
+      if (f > -4 && Math.abs(l) < f * 1.7 + 12) continue; if (f <= -4 && f > -62 && Math.abs(l - 8) < 36) continue; if (dsLand(x, z)[0] < 12) continue;
+      vwTree(x, dsT(x, z) - .3, z, 3 + r() * 2.2, r, r() < .75 ? 'pine' : null);
+    }
+  }
+
   // ---------- 북서울꿈의숲 전망대 (v-dreamforest): 3층 전망홀 북서쪽 창에서 오패산 숲 너머 강북의 아파트 숲과 북한산(삼각산) ----------
   // 좌표: 전망대 탑의 축이 원점(y 0 = 3층 전망홀 바닥, 해발 약 139 m 로 봄), +x 가 동쪽, +z 가 남쪽. 언덕 꼭대기(탑 발치)가 y -46, 번동·미아동의 땅이 y -96.
   // 탑은 DFA 만큼 돌려 세워 한 유리면이 북서쪽(방위 312도, 백운대 쪽)을 똑바로 본다. 땅 높이는 dfT(x, z): 오패산 능선(DFR0)과 둥근 언덕 셋(DFH).
@@ -11680,6 +12024,16 @@
       { cam: [0, 1.6, 0], look: [614, 34, -45], mm: 16, light: 'night', ground: { kind: 'water', y: -5.12 }, water: { sea: true, size: 3, dist: .7 },
         say: '공원 가운데쯤에서 수로를 건너는 활꼴 보행교 한가운데, 포스코타워 쪽 난간 앞. 삼각대를 세우고 16mm 가로로 수로를 따라(실제 방위로는 남동쪽) 조금 올려 보면, 물길이 끝나는 화면 한가운데에 포스코타워 송도(305 m · 68층)의 모난 유리 탑이 서고, 왼쪽에는 더샵 퍼스트월드(64층)가, 오른쪽에는 센트럴파크 푸르지오와 더샵 센트럴파크의 주거동이 양쪽 벽처럼 늘어서요. 수평선을 화면 가운데보다 조금 아래에 두면 발아래 수로에 타워와 양옆 빌딩의 불빛이 거꾸로 비쳐 위아래가 맞서는 반영 구도가 돼요. 오른쪽 물가에는 한옥마을의 기와지붕이 초고층 발치에 낮게 깔리고, 앞쪽 넓은 물 위에는 초승달 꼴 불을 단 문보트와 수상택시가 떠 있어요. 해 진 뒤 20~30분의 블루아워에 ISO 100 · f/8~11 로 10~30초 노출하면 잔물결이 펴져 타워가 물 위에 긴 기둥으로 서고, 문보트는 빛 줄로 흘러요. 배가 지나가면 반영이 깨지니 물이 가라앉을 때까지 1~2분 기다리고, 바람 없는 날을 고르세요. 타워만 크게 담으려면 35mm 세로로 타워와 그 반영을 위아래로 맞추고, 낮 버튼을 누르면 푸른 유리와 잔디·숲이 드러나는 모습, 노을 버튼을 누르면 해 질 녘 하늘이에요. 뒤로 돌면 수로가 서쪽 끝의 트라이볼(세 개의 그릇 꼴 건물)과 G타워 쪽으로 이어져요(둘러보기) — 트라이볼의 반영은 트라이볼 앞 얕은 못가에서 따로 찍는 것이 좋아요. 다리는 사람이 지나가면 흔들리니 발길이 끊긴 틈에 셔터를 열고, 난간에 삼각대 다리를 바짝 붙이세요. 이 화면은 난간이 걸리지 않게 난간 바로 뒤에서 잡은 자리예요. 수로의 굽이와 폭, 다리와 한옥마을·보트하우스의 자리, 빌딩의 자리와 높이·모양은 어림한 것이에요.',
         props: function (g, mg, s) { sdCity(g, s); } }
+    ],
+    'v-seojangdae': [
+      { cam: [0, 1.6, 0], look: [975, -137.6, -172], mm: 35, light: 'night', ground: { kind: 'city', y: -85.05 },
+        say: '팔달산 꼭대기, 서장대 앞마당의 동쪽 난간 앞. 삼각대를 세우고 35mm 가로로 동쪽에서 조금 북쪽(방위 약 80도)을 8도쯤 내려다보면, 화면 아래 3분의 1 은 발아래로 떨어지는 팔달산 동쪽 비탈의 어두운 숲이고, 그 위로 약 85 m 아래 성 안 마을의 불빛이 깔려요. 오른쪽 아래에는 화성행궁의 맞배지붕 전각과 정문 신풍루, 바닥 등이 켜진 행궁광장이 놓이고, 가운데로는 정조로의 차량 궤적과 수원천의 가로등 줄이 남북으로 지나가요. 화면 가운데 멀리(약 1.4 km)에는 창룡문이, 그 왼쪽으로 연무대와 둥근 전돌 망루 동북공심돈이 서고, 조명 받은 성곽이 왼쪽 끝에서 오른쪽 끝까지 띠처럼 이어져 성 안 마을을 감싸요. 창룡문 위 하늘에는 등불처럼 빛나는 헬륨 기구 플라잉수원이 떠 있고, 그 뒤로 월드컵경기장과 광교의 고층 불빛이 지평선을 채워요. 지평선을 화면 위 3분의 1 쯤에 두고, 해 진 뒤 20~30분의 블루아워에 ISO 100 · f/8 로 8~15초 노출하면 하늘빛과 성곽 조명이 고르게 맞고 차 불빛이 선으로 이어져요. 성곽의 띠를 더 크게 담으려면 50~70mm 로 창룡문 ~ 동북공심돈이나 행궁만 잘라 담고, 24mm 로 넓히면 왼쪽으로 화홍문·장안문까지 들어와요(둘러보기로 왼쪽을 돌려 보세요. 뒤로 돌면 조명 받은 2층 서장대와 서노대가 있어요). 낮 버튼을 누르면 기와지붕과 성벽이 드러나는 모습, 노을 버튼을 누르면 등 뒤에서 오는 해 질 녘 빛이에요. 밤 산길은 어두우니 랜턴을 챙기고, 삼각대는 난간 안쪽에 세워요. 이 화면은 난간이 걸리지 않게 난간 바로 뒤에서 잡은 자리예요. 산의 높이와 비탈, 성곽이 도는 자리와 성문·행궁의 위치, 집과 길의 배치는 어림한 것이고, 실제로는 비탈의 나무가 아래쪽을 더 가려요.',
+        props: function (g, mg, s) { sjvCity(g, s); } }
+    ],
+    'v-dolsan': [
+      { cam: [0, 1.6, 0], look: [-946, -102.9, -307], mm: 24, light: 'night', ground: { kind: 'water', y: -68 }, water: { sea: true, size: 2, dist: 3 },
+        say: '돌산대교 남쪽 끝 언덕, 돌산공원 전망 데크의 바다 쪽 난간 앞. 삼각대를 세우고 24mm 가로로 서북서쪽(방위 약 288도)을 6도쯤 내려다보면, 발아래 숲 비탈 너머로 돌산대교가 화면 왼쪽 가까이에서 오른쪽 멀리로 비스듬히 바다를 건너요. A 꼴로 모이는 주탑 둘(높이 62 m)에서 부챗살처럼 내려온 케이블이 상판을 붙들고, 밤에는 주탑과 보강형이 색을 바꿔 가며 빛나 잔잔한 물길에 길게 비쳐요. 다리 뒤로는 국동항에 묶인 고깃배의 불빛과 봉산·국동의 집들이, 북쪽 주탑 뒤로는 구봉산(388 m)의 검은 산줄기가 놓이고, 오른쪽 끝에는 다리가 닿는 남산동과 예암산, 여수 구시가로 이어지는 해안로의 가로등이 걸려요. 수평선(먼 물가)을 화면 위 3분의 1 쯤에 두고 아래 3분의 1 을 물길로 채우면 다리 조명의 반영과 오가는 배의 궤적이 살아요. 해 진 뒤 20~30분의 블루아워에 ISO 100 · f/8~11 로 10~25초 노출하면 다리 위 차량 궤적이 선으로 이어져요. 조명 색이 바뀌는 사이에 셔터가 걸치면 색이 섞이니, 한 색이 켜진 직후에 열어요. 노을 버튼을 누르면 다리 왼쪽 뒤(남서쪽)로 해가 지는 모습이에요 — 실제로도 이 공원은 다리 너머로 지는 해넘이로 이름났어요. 주탑 하나만 크게 담으려면 50~70mm 로 당기고, 오른쪽으로 돌리면(둘러보기) 장군도와 구항의 이순신광장·낭만포차 거리, 거북선대교, 그 위를 건너는 해상케이블카의 불빛 줄이 차례로 보여요. 케이블카 정류장은 등 뒤 오른쪽(동쪽 약 400 m)이에요. 이 화면은 난간이 걸리지 않게 난간 바로 뒤에서 잡은 자리예요. 다리의 길이·폭·높이 말고 주탑과 케이블의 생김새, 조명 색, 데크와 기념탑의 생김새, 물가 선과 섬·산·건물의 자리와 높이는 어림한 것이고, 실제로는 데크 앞 나무가 다리 아랫부분을 더 가려요.',
+        props: function (g, mg, s) { dsCity(g, s); } }
     ],
     'assembly': [
       { cam: [0, 1.6, 318], look: [0, 30, 0], mm: 50, light: 'day', ground: { kind: 'grass' },
