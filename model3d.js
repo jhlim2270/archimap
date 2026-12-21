@@ -122,6 +122,13 @@
    - 썰물 암반 해변(v-seongsan. 다른 제주 바닷가 스팟에도 쓸 수 있다): kcP(동쪽 m, 북쪽 m)(실제 방위 → 풍경 좌표. '노을' 조명의 해가 해돋이가 되도록 풍경을 돌려 놓았다) · kcShore()(물가 선) · kcSd(x, z)(물가까지 거리, 뭍이 +) ·
                kcAlong(물가를 따라 잰 거리) · kcRock(x, z)(암반의 등과 골) · kcShelf(sd, al)(암반이 깔린 정도 0~1) · kcSand(o)(모래·둔덕 높이) · kcT(x, z), kcMats()(이끼 낀 현무암 moss · 검은 모래 sand · 젖은 모래 wet · 유채밭 yuchae),
                kcBoat(고깃배 한 척), kcWorld(g)(풍경 전체. 일출봉은 glasshouse 의 sjPeak 를 guest() 로 돌려 놓고 빛깔을 짙게 바꾼 뒤 분화구 둘레에 바위 봉우리를 얹는다)
+   - 파리 풍경(v-montparnasse · v-sacrecoeur. 다른 파리 전망 스팟도 guest() 로 옮겨 쓸 수 있다): prWorld(g, { near: [[x, z, 반지름] …], avoid })(몽파르나스 타워의 축이 원점, +x 동쪽 · +z 남쪽, y 0 이 센강 둔치 높이의 시가지.
+               오스만식 블록 prFabric · 큰길의 가로수와 불빛, 센강과 다리 prAxes · 기념물 prMonuments(에펠탑 prEiffel · 샹드마르스 · 에콜 밀리테르 · 트로카데로 · 앵발리드 · 개선문 · 콩코르드 · 그랑 팔레 · 튈르리와 루브르 · 뤽상부르 · 팡테옹 ·
+               생쉴피스 · 노트르담 · 오페라 · 퐁피두 · 마들렌 · 불로뉴 숲 · 라데팡스 · 그 밖의 탑) · 몽파르나스 타워와 옥상 테라스 prTower · 역 prStation · 사크레쾨르와 루이즈 미셸 공원 scSite · 성 밖의 언덕과 교외 prFar),
+               prP(동쪽 m, 북쪽 m)(→ [x, z]) · prH(x, z)(언덕 PRHL 의 땅 높이) · prSeine()(센강 가운데 선) · prSegD(꺾은선까지 거리) · prAng(a, b)(a → b 가 +x 가 되는 돌림) · prIn(자리 목록 PRZ 의 한 줄 안인가) · PRAX(큰길: [폭, 가로수, 궤적, 점 …]),
+               prMats()(오스만식 벽 wall · 궁전 벽 pal — 둘 다 흰 바탕 그림이라 gcInst 의 색이 곱해진다 · 함석 지붕 roofB(안마당 그림) · roofW · 흰 돌 sc · 금빛 돔 gold · 철탑 iron(밤에 금빛) · 밤에 가로등 빛이 번지는 길바닥 street),
+               prGeo('mans' | 'wing')(망사르 지붕: 네 면이 기운 블록 지붕 | 긴 채 하나의 지붕. gcInst 로 찍는다), prPal(x, z, 폭, 깊이, 높이, 돌림, { c, rc, rh, y })(궁전·관청의 채 하나: 돌 벽 + 슬레이트 지붕. prWorld 가 도는 동안(PRL 이 있을 때)만 쓸 수 있다),
+               prDome · prRing(돔과 채광탑 · 고상부를 두른 기둥), scF(z) · scT(x, z)(사크레쾨르 앞 축의 땅 높이: 앞마당 → 큰 계단 → 테라스 → 분수 벽 → 잔디 비탈 → 생피에르 광장) · scChurch · scCarousel · scLamp(파리식 가로등) · scBalu(돌 난간) · scGarden(주변의 나무)
    - 돌려보기 시점(show): 중심 높이는 min(span × .42, 모형 높이 h × .45). h 가 span 의 60 % 보다 낮은 넓은 모형은 12 % 더 물러나 시작한다. 가까이는 span × .1 까지,
      두 손가락 끌기·마우스 오른쪽 끌기로 중심 이동 가능(사용자 요청, 2026-12: 위에서 내려다보는 시점에만 묶여 불편하다고 함). build 가 돌려주는 h 를 실제 높이에 맞게 줄 것.
    - 돌려보기 모형(build)에는 건물에서 60 m 안쪽에 큰 나무를 두지 않는다(처음 시점 카메라가 나무에 묻힌다). 가까운 나무는 props 에서 넣는다.
@@ -922,8 +929,31 @@
              일출봉은 sjPeak(glasshouse 의 것 그대로. 그 함수를 고치면 이 구도도 확인할 것)이고 바다 높이를 맞추려고 26.3 m 올려 놓았다. 지도 데이터의 '보이는 것'(분화구 · 일출 · 우도)은 정상에서 보는 것이라, 이 구도에는 일출과 봉우리의 실루엣만 있다
              (우도는 왼쪽 화면 밖 북북동쪽에 낮은 섬으로 놓았다. 설명문에는 적지 않았다). 지도 데이터가 16–35mm · sil · 낮(D)이라 24mm · 해 뜰 녘으로 두었다. 카메라는 바위 윗면(y .2) + 0.95 m, 방위 약 75도 · 9도 숙임. 일출봉이 왼쪽 3분의 1 선에 온다.
              물결은 size 3 · dist 1.6. 카메라 둘레의 돌·둔덕 덤불·해송은 주변(kcCity)에 있고, 해송은 일출봉으로 가는 시선 길목을 피해 심는다.
+           v-montparnasse(구도 1: 59층 옥상 테라스의 서북서쪽 유리벽 틈에서 35mm 로 에펠탑과 샹드마르스 · 에콜 밀리테르 · 라데팡스 · 앵발리드의 금빛 돔. 첫 해외 전망 스팟),
+           v-sacrecoeur(구도 2: 큰 계단 중턱에서 35mm 로 테라스 난간 너머 파리 지붕 바다와 몽파르나스 타워, 해 질 녘 / 생피에르 광장에서 24mm 로 회전목마와 조명 받은 대성당 야경. 둘 다 noOrbit)
+           ※ v-montparnasse·v-sacrecoeur 는 실제 three.js 화면을 확인했다(위 '화면 확인' 방법. 세 구도의 기본 조명과 낮·노을·밤 일부, 그리고 사크레쾨르 공원을 공중에서 본 낮 · 타워 테라스를 뒤에서 본 낮 · 테라스에서 뒤돌아본 낮 · 앵발리드를 공중에서 본 노을은 임시 시점으로 따로 봤다).
+             첫 렌더에서 드러난 문제(둘 다: 길바닥과 지붕이 허옇게 뜸 → 색을 아주 짙게, 밤의 길바닥 빛(lamps)을 .035 로 · 불빛 궤적이 굵은 띠 → th .55 / 사크레쾨르: 파리 언덕 땅(prH 그물)이 공원을 통째로 덮어 카메라가 땅속에 들어감 → 공원 자리의 그물을 40 m 내리고
+             공원 땅(scT)이 둘레에서 prH 로 이어지게 · tree() 의 나무가 낮에 허연 파스텔색 → vwTree 로 · 회전목마가 카메라 코앞이라 화면을 덮음 → 자리를 옮기고 16mm 대신 24mm · 계단 구도가 12도 비껴 보아 난간이 기울어 보임 → 6도로 줄이고 35mm)를 고친 뒤 다시 확인했다.
+             기존 장소의 코드와 공용 부품은 하나도 고치지 않았다. 전체 스모크 테스트 통과(일부러 없는 함수를 넣어 BUILD-ERR 가 찍히는 것도 확인).
+             아직 거친 곳: 구역마다 방향이 다른 격자를 이어 붙인 것이라 실제 길 모양과 다르고 구역 사이에 빈 땅이 남는다 · 먼 블록(near 밖)은 안마당이 그림이다 · 큰 계단은 위에서 보면 디딤판의 줄만 보여 계단보다 마루처럼 읽힌다 · 노을 화면은 지붕까지 갈색 한 빛이다 ·
+             에펠탑의 반짝임(nglow 점)은 밤 화면에 늘 켜져 있다 · 센강은 땅 위에 깐 물빛 띠(반사 수면이 아님)라 강에 비친 불빛은 없다.
+           ※ 풍경은 prWorld 하나다(전부 피사체라 시선 확보 clearView 에 지워지지 않는다). 자료로 확인한 것: 몽파르나스 전망대가 2026년 3월 31일부터 리노베이션으로 휴관(빨라야 2030년 재개장. 새 유리 외벽과 옥상 온실), 타워 210 m,
+             루이즈 미셸 공원(222계단 · 2만 3천 m² 남짓 · 알팡 구상, 포르미제 설계 · 1927 · 층층 단과 굽은 비탈길 · 바다의 신들에게 바친 큰 분수(폴 가스크) · 푸니쿨라가 서쪽 가장자리). 그 밖은 기억과 지도 좌표(위도·경도 → m)에 기댄 어림이다:
+             기념물의 자리와 높이(에펠탑 330 m · 앵발리드 돔 107 m · 개선문 50 m · 팡테옹 83 m · 노트르담 탑 69 m와 첨탑 96 m · 그랑드 아르슈 110 m · 사크레쾨르 큰 돔 83 m와 종탑 84 m · 대성당 길이 약 85 m), 센강의 굽이(PRS0)와 폭(128 m), 다리 21개의 자리,
+             큰길의 선형(PRAX: 점 둘셋으로 곧게 이은 것)과 폭, 언덕의 꼴과 높이(PRHL), 블록의 크기(80~110 × 58~78 m)와 높이(18~23 m) · 구역 격자, 기념물의 생김새(상자·원기둥·돔 몇 개로 단순화. 에펠탑은 accBeam 격자), 라데팡스 탑의 수와 자리(28동, 지어낸 배열),
+             13구·15구의 탑, 타워 옥상의 생김새(나무 바닥 33 × 22 m, 유리 가림벽은 2.5 m 간격의 기둥만, 가운데 설비 동과 안테나)와 타워의 방향(긴 축이 방위 32도 — 렌 거리 쪽), 몽파르나스 역 둘레, 사크레쾨르의 생김새와 치수, 앞마당 – 계단(30단, 9 m) – 테라스 –
+             분수 벽(8 m) – 잔디 비탈 – 광장(-37 m)의 높이와 거리, 회전목마의 자리(축에서 서쪽 8 m)와 생김새, 푸니쿨라와 푸아티에 계단을 곧은 비탈 한 줄로 놓은 것, 대성당이 정남향이라는 것.
+           ※ v-montparnasse 는 buildVMontparnasse 가 카메라 자리(PRV)가 원점, 테라스 바닥이 y 0 에 오게 옮기고 PRW(1.199)만큼 돌린다: 5월 말·7월 중순의 해넘이 방위(약 300도)가 '노을' 조명의 해와 맞아 노을 버튼에서 해가 에펠탑(방위 312도) 왼쪽으로 진다
+             (구도 좌표 = hcTo(제 좌표 - PRV, PRW). 시가지 땅 y -232, 구도의 ground.y -232.3). 카메라는 바닥 + 1.6 m, 방위 322도 · 6.3도 숙임, 35mm. 에펠탑이 왼쪽 삼분할 선, 앵발리드 돔(방위 334도)이 오른쪽에 온다 — 지도 메모의 「돔을 왼쪽 아래」는 실제 방위와 맞지 않아
+             따르지 않았다(설명문에 밝힘). 지도 데이터가 낮·밤 모두(DN)라 지붕 빛이 보이는 낮으로 두었다. 유리 가림벽 기둥은 탑의 제 좌표 x -16.25 + 2.5k 에 서고 카메라는 x 5(두 기둥 사이)다. prTower 의 기둥 간격이나 PRV 를 바꾸면 기둥이 화면에 들지 않는지 볼 것.
+             '보이는 것' 가운데 에펠탑과 샹드마르스 · 앵발리드 돔 · 라데팡스는 구도에 있고 사크레쾨르는 오른쪽 밖(둘러보기)이다. 56층 실내 구도는 만들지 않았다. 주변(mpCity)은 비어 있다. 블록이 많아(파리 안 약 1만 2천 5백 + 성 밖 약 1만 5천) 여는 데 조금 더 걸린다.
+           ※ v-sacrecoeur 는 돌리지 않는다('노을' 조명의 해가 실제의 서남서쪽). buildVSacre(g, opts): opts.at 'church' 면 대성당 정면 한가운데의 앞마당 바닥이 원점(둘째 구도 — clearView 가 대성당을 가리는 주변 나무를 지운다: core 22 · h 84),
+             없으면 큰 계단 중턱의 카메라 발밑 SCV(제 좌표 [3, -5.5, 43])가 원점(첫 구도). 나무는 주변(scCity → scGarden)에 있고 viewOpen · vwSight 로 걸러 심는다. scF 나 계단을 고치면 SCV 와 두 구도의 ground.y(-86.8 · -92.3)를 다시 맞출 것.
+             v-sacrecoeur[0] 은 방위 186도 · 3.5도 숙임 · 35mm(지도 데이터 24–70mm). 몽파르나스 타워(방위 197도)가 오른쪽 삼분할 선 언저리. 지도 메모의 「계단에 앉은 사람들」은 넣지 않았다(설명문에 밝힘). 지도 데이터가 DN 이라 해 질 녘으로 두었다.
+             v-sacrecoeur[1] 의 카메라는 제 좌표 (6, -35.5, 236): 광장 바닥 + 1.5 m, 회전목마(-8, 204)에서 35 m. 지도 데이터가 16–35mm 지만 16mm 에서는 대성당이 너무 작아 24mm 로 잡았다. 회전목마나 카메라를 옮기면 목마가 대성당 축선을 가리지 않는지 볼 것.
+             '보이는 것' 셋(파리 회색 지붕 바다 · 몽파르나스 타워 · 대성당 흰 돔)은 두 구도에 나뉘어 있다.
    - 보류한 구도: parkone[1] 더현대 서울 실내 정원, amorepacific[1] 아트리움 내부 (실내 — 나중에 추가)
-   - 다음 차례: (data-views.js) v-montparnasse(구도 1: 파리 몽파르나스 타워 전망대에서 에펠탑과 샹드마르스·앵발리드. 첫 해외 전망 스팟) → v-sacrecoeur → …
+   - 다음 차례: (data-views.js) v-arcdetriomphe(구도 2: 개선문 옥상 동쪽 난간에서 샹젤리제 궤적 야경 / 남서쪽에서 에펠탑과 방사형 도로. 풍경은 prWorld 를 guest() 로 옮겨 쓰되 에투알 둘레의 열두 대로와 개선문 옥상을 보강할 것) → v-primrose → …
      ※ 2026-12-21: 저장소 권한이 붙은 예약 작업으로 바뀌어 이번 실행부터 GitHub 저장소(jhlim2270/archimap)에도 model3d.js 를 올린다(사이트 www.archimap4.com). 그 전까지 사이트는 한동안 아티팩트보다 뒤처져 있었다.
      ※ sewoon[0](세운상가 항목의 24mm 해 질 녘 구도)은 종묘 숲과 가로수가 허옇게 뜨고 먼 산이 옅다(2026-12 에 실제 화면으로 확인). 고칠지는 사용자에게 물을 것 — 고친다면 build 를 buildVSewoonroof, props 를 sewoonroofCity 로 바꾸기만 하면 된다(좌표와 카메라 자리가 같다).
    ========================================================================== */
@@ -1023,7 +1053,9 @@
     'v-seojangdae': { name: '수원화성 서장대', fact: '팔달산(해발 약 128 m) 꼭대기의 군사 지휘소 서장대(화성장대) 앞 · 성 안팎이 사방으로 내려다보여 해돋이와 야경 자리로 이름났다 · 발아래 동쪽으로 화성행궁과 행궁동의 낮은 집, 그 둘레를 약 5.7 km 성곽의 조명이 한 바퀴 감싸 돌고, 장안문·화홍문·창룡문·팔달문과 연무대·동북공심돈, 창룡문 밖의 헬륨 기구 플라잉수원이 보인다', build: buildVSeojangdae, noOrbit: true },
     'v-dolsan': { name: '여수 돌산공원', fact: '돌산대교 남쪽 끝 언덕의 공원 · 발아래로 돌산대교(1984년 준공, 길이 450 m · 폭 11.7 m · 높이 62 m 의 사장교, 밤마다 색이 바뀌는 조명)가 여수반도 남산동으로 건너가고, 그 뒤로 국동항과 여수 구시가의 불빛, 구봉산이 놓인다 · 오른쪽으로 장군도와 구항, 거북선대교(2012), 공원에서 자산공원까지 1.5 km 바다를 건너는 여수 해상케이블카(2014, 캐빈 50대 가운데 10대가 바닥이 유리인 크리스탈)', build: buildVDolsan, noOrbit: true },
     'v-omokdae': { name: '전주 오목대', fact: '전주 한옥마을 동쪽 언덕 위의 누각과 전망 자리 · 고려 말 이성계가 황산대첩에서 이기고 돌아오다 잔치를 연 곳이라 전하며, 1900년 고종의 글씨를 새긴 비(태조고황제주필유지)와 비각이 서 있다 · 발아래 서쪽으로 한옥 700~800채의 기와지붕이 물결처럼 깔리고, 그 끝에 전동성당(1914)의 종탑 셋과 경기전의 숲, 풍남문, 멀리 완산칠봉이 놓인다 · 구름다리를 건너면 이목대와 자만벽화마을', build: buildVOmokdae, noOrbit: true },
-    'v-seongsan': { name: '성산일출봉', fact: '약 5천~6천7백 년 전 얕은 바다 밑에서 솟은 응회구(높이 182 m, 유네스코 세계자연유산) · 북서쪽 비탈만 빼고 사방이 바다 벼랑이고, 꼭대기에는 아흔아홉 봉우리가 왕관처럼 두른 분화구(동서 약 450 m, 깊이 약 90 m)가 있다 · 모래 목(터진목)으로 뭍과 이어진다 · 남서쪽 약 1.8 km 의 광치기 해변은 썰물 때 초록 이끼 덮인 암반이 드러나, 그 너머로 해가 뜨는 일출봉의 실루엣을 담는 자리', build: buildVSeongsan, noOrbit: true }
+    'v-seongsan': { name: '성산일출봉', fact: '약 5천~6천7백 년 전 얕은 바다 밑에서 솟은 응회구(높이 182 m, 유네스코 세계자연유산) · 북서쪽 비탈만 빼고 사방이 바다 벼랑이고, 꼭대기에는 아흔아홉 봉우리가 왕관처럼 두른 분화구(동서 약 450 m, 깊이 약 90 m)가 있다 · 모래 목(터진목)으로 뭍과 이어진다 · 남서쪽 약 1.8 km 의 광치기 해변은 썰물 때 초록 이끼 덮인 암반이 드러나, 그 너머로 해가 뜨는 일출봉의 실루엣을 담는 자리', build: buildVSeongsan, noOrbit: true },
+    'v-montparnasse': { name: '몽파르나스 타워 전망대', fact: '몽파르나스 타워(1973, 210 m · 59층)는 파리 시내의 하나뿐인 초고층이라, 56층 실내 전망대와 59층 옥상 테라스가 에펠탑이 들어간 파리 전경을 담는 자리 · 북서쪽으로 에콜 밀리테르 – 샹드마르스 – 에펠탑 – 트로카데로가 한 줄로 서고 그 뒤로 라데팡스, 오른쪽으로 앵발리드의 금빛 돔 · 그랑 팔레 · 개선문 · 루브르 · 몽마르트르의 사크레쾨르가 이어진다 · 리노베이션으로 2026년 3월 31일부터 휴관(재개장은 빨라야 2030년)', build: buildVMontparnasse, noOrbit: true },
+    'v-sacrecoeur': { name: '몽마르트르 사크레쾨르 계단', fact: '파리에서 가장 높은 몽마르트르 언덕(약 130 m) 꼭대기의 로마노·비잔틴풍 흰 대성당(1875 착공 · 1914 완공, 큰 돔 83 m) 앞 계단 · 앞마당 – 큰 계단 – 전망 테라스 – 분수 – 루이즈 미셸 공원(222계단)의 잔디 비탈 – 생피에르 광장의 회전목마가 한 축으로 내려가고, 서쪽에 푸니쿨라가 오른다 · 계단에서는 남쪽으로 파리의 함석 지붕 바다와 몽파르나스 타워 · 팡테옹 · 노트르담 · 오페라가 보인다', build: buildVSacre, noOrbit: true }
   };
 
   var css = document.createElement('style');
@@ -9886,6 +9918,538 @@
     for (i = 0; i < 90; i++) { x = -300 + r() * 600; z = -300 + r() * 600; sd = kcSd(x, z); if (sd < 62 || sd > 96 || x * x + z * z < 900) continue; if ((x * PK[0] + z * PK[1]) / pl > 0 && Math.abs(x * PK[1] - z * PK[0]) / pl < (x * PK[0] + z * PK[1]) / pl * .2 + 6) continue; vwTree(x, kcT(x, z) - .2, z, 3 + r() * 2.4, r, 'pine'); }
   }
 
+  // ---------- 파리 풍경 (prWorld): v-montparnasse · v-sacrecoeur 가 함께 쓴다. 다른 파리 전망 스팟(v-arcdetriomphe 등)도 guest() 로 옮겨 쓸 수 있다 ----------
+  // 좌표(제 좌표): 몽파르나스 타워의 축이 원점, +x 동쪽 · +z 남쪽(= -북쪽), y 0 이 센강 둔치 높이의 시가지(해발 약 33 m). 자리는 위도·경도를 m 로 옮긴 prP(동쪽 m, 북쪽 m)로 적는다.
+  // 땅 높이는 prH(x, z): 몽마르트르 · 벨빌 · 샤요 · 에투알 · 생트주느비에브 · 몽파르나스 언덕(PRHL: [x, z, 동서 반지름, 남북 반지름, 높이, 지수]).
+  // 센강은 PRS0(가운데 선) · 큰길과 축은 PRAX([폭, 가로수, 불빛 궤적, [x, z] …]) · 공원과 기념물 자리는 PRZ([가운데 x, z, 반길이, 반폭, 돌림]) — prFabric 이 이 셋을 피해 오스만식 블록을 채운다.
+  var PRHL = [[1500, -5010, 900, 620, 97, 1.3], [5600, -3300, 1900, 2300, 92, 1.2], [-2750, -2250, 1100, 1300, 32, 1.2], [-2000, -3500, 1300, 1000, 24, 1.2], [1750, -450, 750, 750, 28, 1.2], [0, 0, 1500, 1500, 22, 1.2]],
+    PRT = 232, PRC = [2220, -1612], PRE = [-2006, -1813], PRI = [-689, -1434], PRM = [-1458, -1290], PRA = [-1970, -3525], PRD = [-6290, -5616], PRK = [-51, -2613], PRSC = [1553, -4960], SCH = 92,
+    PRS0 = [[9000, 3100], [6500, 2300], [5200, 1700], [3890, 456], [3194, -345], [2500, -900], [2051, -1250], [1400, -1657], [593, -1990], [-176, -2380], [-608, -2424], [-1531, -2380], [-2154, -1968], [-2505, -1523], [-3069, -900], [-3399, -489], [-3948, 289],
+      [-4700, 1000], [-5700, 1500], [-6400, 1450], [-7000, 700], [-7100, -600], [-6950, -2000], [-6600, -3300], [-5700, -4300], [-4606, -4826], [-3400, -5700], [-2300, -6700], [-1000, -7800], [300, -8900], [1500, -9800], [2600, -11500]],
+    PRS = null, PRL = null,
+    PRAX = [
+      [70, 1, 1, PRA, PRK],                                                                    // 샹젤리제
+      [56, 1, 1, PRA, [-2907, -3992], [-4606, -4826], [-5500, -5250]],                         // 그랑드 아르메 → 뇌이 → 라데팡스
+      [110, 1, 0, PRA, [-3289, -3292]],                                                        // 포슈 대로
+      [36, 1, 0, PRA, [-1250, -4300]], [36, 1, 0, PRA, [-2450, -4500]], [36, 1, 0, PRA, [-2900, -2900]], [36, 1, 0, PRA, [-2250, -2500]], [36, 1, 0, PRA, [-1450, -2700]], [36, 1, 0, PRA, [-1000, -3700]],   // 에투알의 다른 대로
+      [38, 1, 1, [-395, -545], [40, -100], [520, 211 - 400], [1106, 256]],                      // 몽파르나스 대로
+      [24, 0, 1, [40, -100], [857, -1323]],                                                     // 렌 거리
+      [30, 1, 1, [-176, -2300], [300, -1650], [857, -1323], [1250, -1150], [1900, -1050], [2600, -1000]],   // 생제르맹 대로
+      [30, 1, 0, [776, 912], [520, -211], [344, -1012], [278, -1546]],                          // 라스파유 대로
+      [70, 1, 0, [-835, -589], [-710, -1160]],                                                  // 브르퇴유 대로
+      [34, 1, 0, [-395, -545], [-560, -1130], [-640, -1800]],                                   // 앵발리드 대로
+      [34, 1, 1, [-395, -545], [-900, -200], [-1500, 250], [-2000, 800]],                       // 파스퇴르 · 보지라르 쪽
+      [36, 1, 0, [-1050, -900], [-1620, -1130], [-2350, -1100], [-2950, -700]],                 // 라 모트 피케 · 그르넬 대로
+      [30, 1, 0, [-1300, -1100], [-2400, -1600]], [30, 1, 0, [-1150, -1450], [-1900, -2150]],   // 쉬프랑 · 라 부르도네
+      [30, 1, 0, [-1050, -1300], [-1480, -2330]], [30, 1, 0, [-1050, -1300], [-1700, -1230]],   // 보스케 · 뒤켄
+      [34, 1, 1, [-100, 80], [300, 700], [700, 1600]],                                          // 멘 대로
+      [34, 1, 0, [1106, 256], [1900, 500], [2900, 700]],                                        // 포르루아얄 → 고블랭
+      [30, 1, 1, [1250, -1150], [1150, -400], [1106, 256], [776, 912]],                         // 생미셸 대로
+      [28, 0, 1, [-51, -2613], [1018, -2200], [1950, -1900], [2800, -1600], [3900, -1300]],     // 리볼리
+      [30, 1, 1, [1018, -2200], [710, -3250]],                                                  // 오페라 대로
+      [34, 1, 1, [-1300, -3600], [-600, -3450], [710, -3420], [1700, -3300], [2700, -3100], [3700, -2700]],   // 오스만 · 그랑 불바르
+      [32, 1, 1, [1950, -1770], [2250, -2900], [2600, -3900]],                                  // 세바스토폴
+      [38, 1, 1, [-300, -4500], [395, -4626], [1142, -4459], [1633, -4537], [2036, -4637], [2900, -4500]],  // 클리시 · 로슈슈아르 대로
+      [30, 1, 0, [2036, -4637], [2700, -3900], [3500, -2900]],                                  // 마장타
+      [30, 1, 0, [395, -4626], [300, -3700], [-51, -2900]],                                     // 말제르브 쪽
+      [44, 1, 1, [-2154, -1968 - 330], [-2800, -2500], [-3289, -3292]],                         // 트로카데로 → 포슈
+      [30, 1, 0, [-2360, -2260], [-3300, -1500], [-3900, -600]]                                 // 파시 쪽
+    ],
+    PRZ = null;
+  function prP(e, n) { return [e, -n]; }
+  function prH(x, z) { var y = 0, i, h, d; for (i = 0; i < PRHL.length; i++) { h = PRHL[i]; d = Math.sqrt(Math.pow((x - h[0]) / h[2], 2) + Math.pow((z - h[1]) / h[3], 2)); if (d < 1) y = Math.max(y, h[4] * Math.pow(1 - ss(.05, 1, d), h[5])); } return y; }
+  function prSegD(P, x, z, i0) {   // 꺾은선 P([x, z] …)까지의 거리(i0 번째 점부터)
+    var best = 1e9, k, a, b, dx, dz, t, px, pz, d;
+    for (k = i0 || 0; k < P.length - 1; k++) { a = P[k]; b = P[k + 1]; dx = b[0] - a[0]; dz = b[1] - a[1]; t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); px = a[0] + dx * t - x; pz = a[1] + dz * t - z; d = px * px + pz * pz; if (d < best) best = d; }
+    return Math.sqrt(best);
+  }
+  function prSeine() { return PRS || (PRS = vwCurve(PRS0.map(function (p) { return [p[0], .25, p[1]]; }), 110).map(function (p) { return [p[0], p[2], p[1]]; })); }
+  function prAng(a, b) { return Math.atan2(-(b[1] - a[1]), b[0] - a[0]); }   // a → b 가 제 좌표의 +x 가 되는 돌림
+  function prIn(q, x, z, m) { var dx = x - q[0], dz = z - q[1], c = Math.cos(q[4]), s = Math.sin(q[4]), lx = dx * c - dz * s, lz = dx * s + dz * c; m = m || 0; return q[5] ? lx * lx / ((q[2] + m) * (q[2] + m)) + lz * lz / ((q[3] + m) * (q[3] + m)) < 1 : Math.abs(lx) < q[2] + m && Math.abs(lz) < q[3] + m; }
+  function prZones() {   // 블록을 짓지 않는 자리: [가운데 x, z, 반길이, 반폭, 돌림, 타원인가]
+    if (PRZ) return PRZ;
+    var cm = prAng(PRM, PRE), ch = prAng(PRK, [1018, -2113]);
+    return (PRZ = [
+      [(PRM[0] + PRE[0]) / 2 - 60, (PRM[1] + PRE[1]) / 2 - 56, 560, 135, cm],        // 샹드마르스 ~ 에펠탑 ~ 이에나 다리
+      [PRM[0] + 130, PRM[1] + 124, 170, 150, cm],                                    // 에콜 밀리테르
+      [PRI[0], PRI[1] - 90, 215, 275, 0],                                            // 앵발리드
+      [PRI[0] + 40, PRI[1] - 640, 150, 290, 0],                                      // 앵발리드 앞 잔디 마당
+      [-2330, -2290, 300, 210, cm],                                                  // 트로카데로
+      [PRA[0], PRA[1], 150, 150, 0, 1], [PRK[0], PRK[1], 150, 130, 0],               // 에투알 · 콩코르드
+      [-640, -2640, 190, 150, 0],                                                    // 그랑 팔레 · 프티 팔레
+      [(PRK[0] + 1018) / 2 + 190, (PRK[1] - 2113) / 2 - 20, 760, 170, ch],           // 튈르리 ~ 루브르
+      [1113, -456, 330, 270, 0, 1], [1773, -456, 80, 100, 0], [2051, -1212, 110, 60, .25],     // 뤽상부르 · 팡테옹 · 노트르담
+      [857 - 60, -1100, 70, 50, 0], [710, -3314, 90, 110, 0], [2220, -2068, 110, 70, 0],        // 생쉴피스 · 오페라 · 퐁피두
+      [520, 350, 300, 210, .25], [0, 0, 90, 70, 0], [-230, 330, 190, 260, -.75], [-900, 1050, 600, 70, -.72],   // 몽파르나스 묘지 · 타워 · 역 · 철길
+      [-4900, -3000, 1250, 1750, 0, 1], [-950, -4050, 210, 150, 0, 1], [2717, -211, 330, 150, .5], [4500, -4200, 300, 260, 0, 1], [5200, -2100, 380, 330, 0, 1],   // 불로뉴 숲 · 몽소 · 식물원 · 뷔트쇼몽 · 페르라셰즈
+      [PRSC[0], PRSC[1] + 48, 135, 206, 0],                                          // 사크레쾨르와 루이즈 미셸 공원
+      [-5650, -5330, 760, 330, prAng([-4606, -4826], PRD)],                          // 라데팡스
+      [250, -4500, 110, 700, -.5], [2650, -5400, 170, 1100, -.1], [3900, 300, 130, 900, -.9]   // 생라자르 · 북역과 동역 · 리옹역 철길
+    ]);
+  }
+  function prGeo(kind) {   // 'mans': 네 면이 기운 망사르 지붕(윗면 가운데에 안마당 그림) · 'wing': 긴 채 하나의 망사르 지붕(±z 만 기울고 양 끝은 선 벽)
+    var pos = [], uv = [], idx = [], k, t = kind === 'mans' ? .1 : .3, e = kind === 'mans' ? .1 : 0;
+    function q4(a, b, c, d, u0, v0, u1, v1) { k = pos.length / 3; pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]); uv.push(u0, v0, u1, v0, u1, v1, u0, v1); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+    q4([-.5, 0, .5], [.5, 0, .5], [.5 - e, 1, .5 - t], [-.5 + e, 1, .5 - t], 0, 0, 1, .46); q4([.5, 0, -.5], [-.5, 0, -.5], [-.5 + e, 1, -.5 + t], [.5 - e, 1, -.5 + t], 0, 0, 1, .46);
+    q4([.5, 0, .5], [.5, 0, -.5], [.5 - e, 1, -.5 + t], [.5 - e, 1, .5 - t], 0, kind === 'mans' ? 0 : .47, kind === 'mans' ? 1 : .1, kind === 'mans' ? .46 : .5); q4([-.5, 0, -.5], [-.5, 0, .5], [-.5 + e, 1, .5 - t], [-.5 + e, 1, -.5 + t], 0, kind === 'mans' ? 0 : .47, kind === 'mans' ? 1 : .1, kind === 'mans' ? .46 : .5);
+    q4([-.5 + e, 1, .5 - t], [.5 - e, 1, .5 - t], [.5 - e, 1, -.5 + t], [-.5 + e, 1, -.5 + t], 0, .5, 1, 1);
+    var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+  }
+  function prTex(kind, lit) {   // 흰 바탕 그림(블록마다 다른 돌 빛·지붕 빛이 곱해진다). 'wall' 오스만식 6층 벽 · 'pal' 궁전·관청의 3층 벽 · 'roofB' 블록 지붕(안마당) · 'roofW' 채 하나의 지붕 · 'sc' 흰 돌
+    var c = cvs(512, 256), g = c.getContext('2d'), r = rnd(7700 + kind.length * 13 + kind.charCodeAt(0) + (lit ? 5 : 0)), f, b, x, y, F, B, bw, fh, i;
+    if (kind === 'wall' || kind === 'pal') {
+      F = kind === 'wall' ? 6 : 3; B = 16; bw = 512 / B; fh = 256 / F;
+      g.fillStyle = lit ? '#050403' : '#f6f1e6'; g.fillRect(0, 0, 512, 256);
+      if (!lit) for (i = 0; i < 500; i++) { g.fillStyle = 'rgba(' + (r() < .5 ? '90,80,60' : '255,255,255') + ',' + (.03 + r() * .06) + ')'; g.fillRect(r() * 512, r() * 256, 6 + r() * 40, 2 + r() * 8); }
+      for (f = 0; f < F; f++) for (b = 0; b < B; b++) {
+        x = b * bw; y = 256 - (f + 1) * fh;
+        if (f === 0 && kind === 'wall') {   // 1층 가게: 차양과 진열창
+          if (lit) { if (r() < .7) { g.fillStyle = 'rgba(255,' + (200 + Math.floor(r() * 40)) + ',' + (130 + Math.floor(r() * 60)) + ',' + (.7 + r() * .3) + ')'; g.fillRect(x + 3, y + 12, bw - 6, fh - 14); } }
+          else { g.fillStyle = ['#7a2f28', '#2f4a3a', '#2c3a55', '#5a4a36', '#8a6a2c', '#3a3a3e'][Math.floor(r() * 6)]; g.fillRect(x + 1, y + 6, bw - 2, 8); g.fillStyle = '#2a2f36'; g.fillRect(x + 3, y + 14, bw - 6, fh - 16); }
+          continue;
+        }
+        if (lit) { if (r() < (kind === 'wall' ? .3 : .5)) { g.fillStyle = 'rgba(255,' + (205 + Math.floor(r() * 40)) + ',' + (140 + Math.floor(r() * 60)) + ',' + (.55 + r() * .45) + ')'; g.fillRect(x + bw * .3, y + fh * .2, bw * .4, fh * .62); } continue; }
+        g.fillStyle = 'rgba(120,105,80,.18)'; g.fillRect(x + bw * .24, y + fh * .12, bw * .52, fh * .76);
+        g.fillStyle = 'hsl(212,' + (14 + r() * 10) + '%,' + (22 + r() * 14) + '%)';
+        if (kind === 'pal' && f < 2) { g.beginPath(); g.arc(x + bw / 2, y + fh * .34, bw * .2, Math.PI, 0); g.fill(); g.fillRect(x + bw * .3, y + fh * .34, bw * .4, fh * .5); }
+        else g.fillRect(x + bw * .3, y + fh * .2, bw * .4, fh * .62);
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + bw * .49, y + fh * .2, 1.2, fh * .62);
+        if (kind === 'wall' && (f === 1 || f === 4)) { g.fillStyle = 'rgba(30,30,34,.75)'; g.fillRect(x, y + fh * .8, bw, 2.2); g.fillStyle = 'rgba(30,30,34,.3)'; g.fillRect(x, y + fh * .62, bw, fh * .18); }   // 2층·5층의 긴 발코니
+      }
+      if (!lit) { g.fillStyle = 'rgba(60,50,36,.3)'; g.fillRect(0, 0, 512, 4); for (f = 1; f < F; f++) { g.fillStyle = 'rgba(60,50,36,.16)'; g.fillRect(0, 256 - f * fh - 1, 512, 2); } if (kind === 'pal') for (b = 0; b < B; b++) { g.fillStyle = 'rgba(60,50,36,.14)'; g.fillRect(b * bw - 2, 0, 4, 256); } }
+      return ctex(c);
+    }
+    if (kind === 'sc') {
+      g.fillStyle = '#f2efe6'; g.fillRect(0, 0, 512, 256);
+      for (y = 0; y < 256; y += 16) { g.fillStyle = 'rgba(70,64,52,.22)'; g.fillRect(0, y, 512, 1.4); for (x = (y / 16 % 2) * 20; x < 512; x += 40) g.fillRect(x, y, 1.2, 16); }
+      for (i = 0; i < 260; i++) { g.fillStyle = 'rgba(' + (r() < .6 ? '80,74,60' : '255,255,255') + ',' + (.03 + r() * .07) + ')'; g.fillRect(r() * 512, r() * 256, 8 + r() * 46, 3 + r() * 14); }
+      for (i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,56,48,' + (.04 + r() * .06) + ')'; g.fillRect(r() * 512, 0, 2 + r() * 5, 60 + r() * 190); }
+      return ctex(c);
+    }
+    // 지붕: 아래 절반은 기운 면(함석 이음과 지붕창), 위 절반은 윗면(굴뚝 줄, roofB 는 가운데 안마당)
+    g.fillStyle = '#f1f3f5'; g.fillRect(0, 0, 512, 256);
+    for (x = 0; x < 512; x += 8) { g.fillStyle = 'rgba(40,50,60,' + (.1 + r() * .1) + ')'; g.fillRect(x, 0, 1.2, 256); }
+    for (i = 0; i < 200; i++) { g.fillStyle = 'rgba(' + (r() < .6 ? '30,40,50' : '255,255,255') + ',' + (.03 + r() * .08) + ')'; g.fillRect(r() * 512, r() * 256, 8 + r() * 40, 4 + r() * 18); }
+    for (b = 0; b < 16; b++) { x = b * 32; g.fillStyle = '#e9e4d6'; g.fillRect(x + 8, 256 - 96, 16, 52); g.fillStyle = '#27303a'; g.fillRect(x + 11, 256 - 90, 10, 40); }   // 지붕창
+    g.fillStyle = 'rgba(30,36,44,.5)'; g.fillRect(0, 256 - 118, 512, 3); g.fillRect(0, 252, 512, 4);
+    if (kind === 'roofB') {
+      g.fillStyle = '#3a3a38'; g.fillRect(118, 34, 276, 62); g.fillStyle = '#8f8674'; g.fillRect(118, 34, 276, 12); g.fillStyle = '#23262a'; g.fillRect(126, 50, 260, 40);
+      for (i = 0; i < 7; i++) { g.fillStyle = 'rgba(50,90,50,.9)'; g.beginPath(); g.arc(150 + r() * 210, 62 + r() * 20, 5 + r() * 5, 0, 6.3); g.fill(); }
+      for (b = 0; b < 14; b++) { g.fillStyle = '#9a5a3e'; g.fillRect(20 + b * 36, 12 + (b % 2) * 6, 14, 5); g.fillRect(20 + b * 36, 106 + (b % 2) * 5, 14, 5); }
+      for (b = 0; b < 4; b++) { g.fillStyle = '#9a5a3e'; g.fillRect(40 + (b % 2) * 400, 30 + Math.floor(b / 2) * 40, 5, 14); }
+    } else for (b = 0; b < 10; b++) { g.fillStyle = '#9a5a3e'; g.fillRect(24 + b * 50, 40 + (b % 3) * 14, 16, 8); g.fillStyle = '#5a3a2c'; g.fillRect(24 + b * 50, 40 + (b % 3) * 14, 16, 2); }
+    return ctex(c);
+  }
+  function prMats() {
+    if (mcache.pr) return mcache.pr;
+    var M = {}, c, x, i, r = rnd(7711);
+    ['wall', 'pal'].forEach(function (k) { M[k] = new T.MeshStandardMaterial({ map: prTex(k, false), roughness: .92, emissive: 0xffffff, emissiveMap: prTex(k, true), emissiveIntensity: 0, side: T.DoubleSide }); glow.push(M[k]); });
+    M.roofB = new T.MeshStandardMaterial({ map: prTex('roofB'), roughness: .88, metalness: .05, side: T.DoubleSide }); M.roofW = new T.MeshStandardMaterial({ map: prTex('roofW'), roughness: .88, metalness: .05, side: T.DoubleSide });
+    M.roofB.envMapIntensity = M.roofW.envMapIntensity = .3;
+    M.street = smat('city', 2400, 2200); M.street.color = new T.Color(0x232325); M.street.emissive = new T.Color(0xff9a45); M.street.emissiveIntensity = 0; lamps.push([M.street, .035]);
+    M.hill = smat('city', 60, 60); M.hill.color = new T.Color(0x232325); M.hill.emissive = new T.Color(0xff9a45); M.hill.emissiveIntensity = 0; lamps.push([M.hill, .035]);
+    M.water = new T.MeshStandardMaterial({ color: 0x1d3238, roughness: .18, metalness: .6 });
+    M.lawn = smat('grass', 1, 1); M.lawn.color = new T.Color(0x3d5a2c);
+    M.gravel = smat('soil', 1, 1); M.gravel.color = new T.Color(0xb9ad92);
+    M.sc = new T.MeshStandardMaterial({ map: prTex('sc'), color: 0xd6d2c6, roughness: .9, emissive: 0xfff1d8, emissiveMap: prTex('sc'), emissiveIntensity: 0, side: T.DoubleSide }); lamps.push([M.sc, .62]);
+    M.stone = litStone(0xb9ae96, .42); M.stone2 = litStone(0x9d937e, .3);
+    M.slate = std(0x23282e, .6, .2); M.lead = std(0x4f5a60, .5, .3); M.copper = std(0x3f7a66, .7, .1);
+    c = cvs(256, 64); x = c.getContext('2d'); x.fillStyle = '#d9a83a'; x.fillRect(0, 0, 256, 64); for (i = 0; i < 12; i++) { x.fillStyle = '#7a6a3a'; x.fillRect(i * 21.33, 0, 5, 64); x.fillStyle = '#ffe28a'; x.fillRect(i * 21.33 + 9, 6, 6, 50); }
+    M.gold = new T.MeshStandardMaterial({ map: ctex(c), color: 0xb98a2a, roughness: .35, metalness: .8, emissive: 0xffb23a, emissiveIntensity: 0 }); lamps.push([M.gold, .75]);
+    M.iron = new T.MeshStandardMaterial({ color: 0x3f2f22, roughness: .75, metalness: .25, emissive: 0xffa22e, emissiveIntensity: 0 }); lamps.push([M.iron, 1.3]);
+    M.glassRoof = new T.MeshStandardMaterial({ color: 0x6f8f8c, roughness: .2, metalness: .7, emissive: 0xfff0c8, emissiveIntensity: 0 }); lamps.push([M.glassRoof, .35]);
+    M.tower = glass({ floors: 59, bays: 22, hue: 26, sat: 22, light: 13, seed: 7720, litRate: .3, metal: .6 });
+    M.gl = [glass({ floors: 30, bays: 8, hue: 205, sat: 20, light: 40, seed: 7721, litRate: .5 }), glass({ floors: 30, bays: 8, hue: 190, sat: 14, light: 30, seed: 7722, litRate: .45 }), glass({ floors: 30, bays: 8, hue: 215, sat: 10, light: 52, seed: 7723, litRate: .5 })];
+    return (mcache.pr = M);
+  }
+  function prPal(x, z, w, d, h, rot, o) {   // 궁전·관청의 채 하나: 돌 벽(55 m 마다 그림 한 장)과 슬레이트 망사르 지붕. o.roof 0 이면 지붕 없음, o.c 벽 빛, o.rc 지붕 빛, o.y 바닥 높이
+    o = o || {}; if (d > w) { var t0 = w; w = d; d = t0; rot += Math.PI / 2; } var y = o.y == null ? prH(x, z) : o.y, n = Math.max(1, Math.round(w / 55)), i, p;
+    for (i = 0; i < n; i++) { p = ro(x, z, (i - (n - 1) / 2) * w / n, 0, rot); PRL.pal.push([p[0], y - 2, p[1], w / n + .02, h + 2, d, rot, o.c || 0xa99c82]); }
+    if (o.roof !== 0) PRL.roofW.push([x, y + h, z, w, o.rh || 5, d, rot, o.rc || 0x30373f]);
+    return y + h;
+  }
+  function prDome(g, mat, x, y, z, rad, sy, lant, tip) {   // 돔 + 꼭대기 채광탑 + 뾰족 끝. 꼭대기 높이를 돌려준다
+    domeCap(g, rad, sy, mat, x, y, z); var t = y + rad * sy;
+    if (lant) { cyl(g, lant, lant * 1.05, lant * 2.4, mat, x, t - lant * .3, z, 10); domeCap(g, lant * 1.1, 1.2, mat, x, t + lant * 2.1, z); t += lant * 3.4; }
+    if (tip) { put('metal', x, t - .5, z, .5, tip, .5, 0, 0xc9a23a); t += tip; }
+    return t;
+  }
+  function prRing(x, y, z, rad, n, w, h, colr) { var i, a; for (i = 0; i < n; i++) { a = i / n * 6.2832; put('box', x + Math.cos(a) * rad, y, z + Math.sin(a) * rad, w, h, w, -a, colr); } }   // 고상부를 두른 기둥
+  function prEiffel(g, M) {   // 에펠탑(330 m): 네 다리가 1층(57 m)·2층(115 m)에서 묶이고 3층(276 m)까지 한 줄기로 좁아지는 격자 철탑. 제 좌표의 ±x·±z 가 네 면
+    var A = { pos: [], uv: [], idx: [] }, r = rnd(7730), ys = [], i, k, y, q, s, a, b, c0, c1, t;
+    function hw(y2) { return y2 < 57 ? 62.5 - 29.5 * Math.pow(y2 / 57, .8) : y2 < 115 ? 33 - 14 * Math.pow((y2 - 57) / 58, .85) : y2 < 276 ? 19 - 13.5 * Math.pow((y2 - 115) / 161, .7) : 5.5 - (y2 - 276) / 24 * 1.5; }
+    function lw(y2) { return y2 < 57 ? 25 - 10 * y2 / 57 : 15 - 7 * (y2 - 57) / 58; }
+    function corners(y2, sx, sz) { var o = hw(y2), n = y2 < 115 ? o - lw(y2) : -o; return y2 < 115 ? [[sx * o, y2, sz * o], [sx * n, y2, sz * o], [sx * n, y2, sz * n], [sx * o, y2, sz * n]] : [[o, y2, o], [-o, y2, o], [-o, y2, -o], [o, y2, -o]]; }
+    for (y = 0; y < 114; y += 9.58) ys.push(y); ys.push(115);
+    [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(function (sg) {
+      for (i = 0; i < ys.length - 1; i++) { c0 = corners(ys[i], sg[0], sg[1]); c1 = corners(ys[i + 1], sg[0], sg[1]); for (k = 0; k < 4; k++) { accBeam(A, c0[k], c1[k], 2.6); accBeam(A, c1[k], c1[(k + 1) % 4], 1.3); accBeam(A, (i + k) % 2 ? c0[k] : c0[(k + 1) % 4], (i + k) % 2 ? c1[(k + 1) % 4] : c1[k], 1.1); } }
+    });
+    ys = []; for (y = 115; y < 275; y += 11.5) ys.push(y); ys.push(276); ys.push(300);
+    for (i = 0; i < ys.length - 1; i++) { c0 = corners(ys[i], 1, 1); c1 = corners(ys[i + 1], 1, 1); for (k = 0; k < 4; k++) { accBeam(A, c0[k], c1[k], 2.2); accBeam(A, c1[k], c1[(k + 1) % 4], 1); accBeam(A, c0[k], c1[(k + 1) % 4], .9); accBeam(A, c0[(k + 1) % 4], c1[k], .9); } }
+    for (q = 0; q < 4; q++) for (s = 0; s < 2; s++) for (i = 0; i < 18; i++) {   // 다리 사이의 큰 아치(두 겹)
+      a = []; [i / 18, (i + 1) / 18].forEach(function (tt) { var yy = 9 + s * 5 + 36 * Math.sin(Math.PI * tt), u = -43 * Math.cos(Math.PI * tt), off = hw(yy) - 1.5; a.push(q === 0 ? [u, yy, off] : q === 1 ? [u, yy, -off] : q === 2 ? [off, yy, u] : [-off, yy, u]); });
+      accBeam(A, a[0], a[1], s ? 1.4 : 2.4); if (s && i % 2 === 0) accBeam(A, a[0], [a[0][0], a[0][1] - 5, a[0][2]], .9);
+    }
+    accMesh(g, A, M.iron);
+    [[55, 4.6, 74], [113, 4.4, 45], [274, 7, 17]].forEach(function (e, n) { boxAt(g, e[2], e[1], e[2], M.iron, 0, e[0], 0); if (n < 2) { boxAt(g, e[2] + 3, 1.2, e[2] + 3, M.iron, 0, e[0] + e[1], 0); put('nglow', 0, e[0] + 1.4, 0, e[2] + .6, 1.1, e[2] + .6, 0, 0xffe2a8); } });
+    cyl(g, 2.4, 5, 12, M.iron, 0, 300, 0, 8); cyl(g, .5, 1.6, 18, M.iron, 0, 312, 0, 6); put('glow', 0, 304, 0, 3.4, 2.4, 3.4, 0, 0xfff6dc); put('glow', 0, 329, 0, 1, 1, 1, 0, 0xff3b30);
+    for (i = 0; i < 230; i++) { y = 6 + r() * 290; t = hw(y); k = Math.floor(r() * 4); a = (r() * 2 - 1) * t; if (y < 115 && Math.abs(a) < t - lw(y)) a = (a < 0 ? -1 : 1) * (t - r() * lw(y)); put('nglow', k === 0 ? a : k === 1 ? a : k === 2 ? t : -t, y, k === 0 ? t : k === 1 ? -t : a, 1.5, 1.5, 1.5, 0, 0xffffff); }   // 정각의 반짝임
+    disc(g, 95, 95, M.gravel, 0, .22, 0); M.gravel.map.repeat.set(30, 30);
+  }
+  function prMonuments(g, M) {
+    var r = rnd(7740), cm = prAng(PRM, PRE), ux = Math.cos(cm), uz = -Math.sin(cm), sub, i, k, p, q, a, y, x, z, t, m;
+    function at(c, rot) { return function (dx, dz) { return ro(c[0], c[1], dx, dz, rot); }; }
+    function trees(x0, z0, n, sp, col2) { for (var j = 0; j < n; j++) put('leaf', x0 + (r() - .5) * sp, prH(x0, z0) + 6 + r() * 3, z0 + (r() - .5) * sp, 5 + r() * 2.5, 4.4 + r() * 2, 5 + r() * 2.5, r() * 3, col2 || hsl(.27 + r() * .05, .42, .045 + r() * .03)); }
+    function lawn(c, rot, dx, dz, w, d, mat) { p = ro(c[0], c[1], dx, dz, rot); m = boxAt(g, w, .3, d, mat || M.lawn, p[0], prH(p[0], p[1]) + .05, p[1], rot); m.castShadow = false; return m; }
+    // --- 에펠탑과 샹드마르스: 에콜 밀리테르에서 탑까지 잔디 마당 다섯 칸, 가운데 자갈길, 양옆 두 줄 플라타너스. 탑 너머는 이에나 다리와 트로카데로
+    sub = guest(g, function (s) { prEiffel(s, M); }, PRE[0], PRE[1], cm);
+    q = at(PRM, cm);
+    for (i = 0; i < 5; i++) { lawn(PRM, cm, 150 + i * 118, 0, 100, 96); lawn(PRM, cm, 150 + i * 118, -84, 100, 40); lawn(PRM, cm, 150 + i * 118, 84, 100, 40); }
+    lawn(PRM, cm, 400, 0, 660, 14, M.gravel); lawn(PRM, cm, 400, 59, 660, 10, M.gravel); lawn(PRM, cm, 400, -59, 660, 10, M.gravel);
+    for (i = 0; i < 62; i++) [-126, -112, 112, 126].forEach(function (o) { p = q(70 + i * 11, o); put('leaf', p[0], 8 + r() * 2, p[1], 5.4, 5, 5.4, r() * 3, hsl(.28, .44, .04 + r() * .03)); if (i % 4 === 0) put('nglow', p[0], 5, p[1] + 3, .8, .6, .8, 0, 0xffe2b0); });
+    // --- 에콜 밀리테르(1773): 샹드마르스를 보는 긴 정면과 가운데의 네모 돔, 뒤로 안마당을 두른 날개
+    a = at(PRM, cm); p = a(-10, 0); prPal(p[0], p[1], 20, 210, 21, cm); p = a(-70, -95); prPal(p[0], p[1], 120, 16, 17, cm); p = a(-70, 95); prPal(p[0], p[1], 120, 16, 17, cm); p = a(-130, 0); prPal(p[0], p[1], 16, 206, 17, cm); p = a(-70, 0); prPal(p[0], p[1], 104, 14, 15, cm);
+    p = a(-8, 0); sub = guest(g, function (s) { boxAt(s, 26, 27, 34, M.stone, 0, 0, 0); for (i = -2; i <= 2; i++) if (i) put('box', 13.6, 4, i * 3.4 * 1.6, 1.4, 17, 1.4, 0, 0xb9ae96); pediment(s, 22, 5, 1.2, M.stone, 13, 22, 0, Math.PI / 2); cyl(s, 9, 15, 13, M.slate, 0, 27, 0, 4).rotation.y = Math.PI / 4; cyl(s, 2, 2, 4, M.stone2, 0, 40, 0, 8); put('metal', 0, 44, 0, .3, 5, .3, 0, 0xc9a23a); }, p[0], p[1], cm); sub.position.y = 0;
+    // --- 트로카데로: 샤요 궁의 휜 두 날개와 가운데 테라스, 바르샤바 분수의 긴 못, 비탈 정원, 이에나 다리
+    q = at([PRE[0] + ux * 560, PRE[1] + uz * 560], cm);
+    for (k = -1; k <= 1; k += 2) { for (i = 0; i < 8; i++) { t = .16 + i * .15; p = q(-150 * (1 - Math.cos(t)), k * (44 + 150 * Math.sin(t))); a = q(-150 * (1 - Math.cos(t + .07)), k * (44 + 150 * Math.sin(t + .07))); prPal(p[0], p[1], 24, 17, 19, prAng(p, a), { c: 0xb5a88c, rc: 0x4a4f52, rh: 2.5 }); } p = q(0, k * 40); boxAt(g, 24, 27, 28, M.stone, p[0], prH(p[0], p[1]), p[1], cm); }
+    p = q(-10, 0); boxAt(g, 50, 1.2, 54, M.stone2, p[0], prH(p[0], p[1]), p[1], cm).castShadow = false; p = q(-190, 0); boxAt(g, 190, .5, 26, M.water, p[0], prH(p[0], p[1]) + .2, p[1], cm).castShadow = false; for (i = 0; i < 10; i++) { p = q(-110 - i * 16, (i % 2 ? 6 : -6)); put('glow', p[0], prH(p[0], p[1]) + .6, p[1], .5, 6 + (i % 3) * 3, .5, 0, 0xdff2ff); }
+    [-1, 1].forEach(function (sd) { p = q(-190, sd * 80); boxAt(g, 220, .3, 110, M.lawn, p[0], prH(p[0], p[1]) + .04, p[1], cm).castShadow = false; for (i = 0; i < 80; i++) { p = q(-70 - r() * 240, sd * (26 + r() * 110)); trees(p[0], p[1], 1, 0); } });
+    // --- 앵발리드(1706): 금빛 돔 성당(107 m), 그 북쪽의 생루이 성당과 명예의 마당, 긴 북쪽 정면, 해자와 잔디 마당(센강까지)
+    y = prH(PRI[0], PRI[1]);
+    sub = guest(g, function (s) {
+      boxAt(s, 54, 30, 54, M.stone, 0, 0, 0); boxAt(s, 30, 34, 8, M.stone, 0, 0, 28); pediment(s, 30, 6, 2, M.stone, 0, 34, 30, 0); for (i = -3; i <= 3; i += 2) { put('box', i * 3.6, 0, 32.6, 1.5, 15, 1.5, 0, 0xc4b89e); put('box', i * 3.6, 16.5, 32.6, 1.3, 14, 1.3, 0, 0xc4b89e); } put('box', 0, 15, 32.6, 30, 1.5, 2.2, 0, 0xb0a48a);
+      cyl(s, 17.5, 18.5, 5, M.stone, 0, 30, 0, 28); cyl(s, 15, 15, 20, M.stone, 0, 35, 0, 28); prRing(0, 35, 0, 16.4, 32, 1.5, 16, 0xcfc3a8); for (i = 0; i < 12; i++) { a = i / 12 * 6.2832 + .26; put('box', Math.cos(a) * 15.2, 38, Math.sin(a) * 15.2, .5, 11, 3.2, -a, 0x2a2f36); }
+      cyl(s, 16.6, 16.6, 1.6, M.stone2, 0, 55, 0, 28); cyl(s, 14.4, 15, 9, M.stone, 0, 56.6, 0, 28); prRing(0, 57, 0, 14.9, 12, 2.2, 8, 0xb5a98f);
+      domeCap(s, 14.8, 1.32, M.gold, 0, 65.6, 0); cyl(s, 2.6, 3.4, 9, M.gold, 0, 84.6, 0, 10); prRing(0, 85, 0, 3.2, 8, .6, 7.6, 0xd2b060); cyl(s, .2, 2.6, 10, M.gold, 0, 93.6, 0, 8); put('metal', 0, 103, 0, .3, 4, .3, 0, 0xe2c060);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (e) { put('nglow', e[0] * 30, 1, e[1] * 30, 2, 1, 2, 0, 0xffd9a0); });
+    }, PRI[0], PRI[1], 0); sub.position.y = y;
+    prPal(PRI[0], PRI[1] - 62, 24, 70, 24, 0, { rc: 0x3a4148 });                                                                   // 생루이 성당
+    [[0, -305, 200, 16, 19], [-92, -200, 16, 196, 17], [92, -200, 16, 196, 17], [-34, -200, 14, 104, 17], [34, -200, 14, 104, 17], [0, -146, 82, 14, 17], [0, -254, 82, 14, 17], [-63, -200, 44, 12, 15], [63, -200, 44, 12, 15], [-140, -150, 80, 14, 14], [140, -150, 80, 14, 14], [-178, -110, 14, 150, 14], [178, -110, 14, 150, 14]].forEach(function (e) { prPal(PRI[0] + e[0], PRI[1] + e[1], e[2], e[3], e[4], 0, { y: y - 2 }); });
+    boxAt(g, 22, 26, 18, M.stone, PRI[0], y, PRI[1] - 306); pediment(g, 22, 6, 18, M.stone, PRI[0], y + 26, PRI[1] - 315, 0);
+    for (i = 0; i < 3; i++) for (k = -1; k <= 1; k += 2) { m = boxAt(g, 96, .3, 150, M.lawn, PRI[0] + 40 + k * 62, .06, PRI[1] - 430 - i * 170); m.castShadow = false; for (t = 0; t < 14; t++) { put('leaf', PRI[0] + 40 + k * 124, 8, PRI[1] - 360 - i * 170 - t * 11, 5, 5, 5, t, hsl(.28, .44, .045)); } }
+    [-1, 1].forEach(function (sd) {   // 돔 양옆의 정원(잔디와 깎은 나무), 남쪽 보방 광장의 잔디 반원, 북쪽 정면 앞의 해자 잔디
+      m = boxAt(g, 120, .3, 150, M.lawn, PRI[0] + sd * 135, y + .06, PRI[1] - 20); m.castShadow = false; m = boxAt(g, 80, .3, 60, M.lawn, PRI[0] + sd * 150, y + .06, PRI[1] - 330); m.castShadow = false;
+      for (i = 0; i < 70; i++) trees(PRI[0] + sd * (85 + r() * 110), PRI[1] - 95 + r() * 160, 1, 0);
+      for (i = 0; i < 16; i++) { put('leaf', PRI[0] + sd * (40 + i * 10), y + 2.6, PRI[1] - 340, 2.2, 2.6, 2.2, 0, hsl(.3, .45, .04)); put('leaf', PRI[0] + sd * 200, y + 7, PRI[1] - 300 + i * 22, 5, 5, 5, i, hsl(.28, .44, .045)); }
+    });
+    m = disc(g, 70, 46, M.lawn, PRI[0], y + .08, PRI[1] + 95); for (i = 0; i < 24; i++) { t = i / 23 * Math.PI; put('leaf', PRI[0] + Math.cos(t) * 78, y + 7, PRI[1] + 92 + Math.sin(t) * 54, 5, 5, 5, i, hsl(.28, .44, .045)); }
+    m = boxAt(g, 44, .3, 520, M.lawn, -772, prH(-772, -875) + .06, -875, prAng([-835, -589], [-710, -1160]) + Math.PI / 2); m.castShadow = false;       // 브르퇴유 대로의 잔디 띠
+    // --- 에투알과 개선문(50 m): 둥근 광장 한가운데의 문, 광장을 도는 차 불빛
+    y = prH(PRA[0], PRA[1]); a = prAng(PRA, PRK);
+    sub = guest(g, function (s) { [-15, 15].forEach(function (e) { boxAt(s, 15, 30, 22, M.stone, e, 0, 0); }); boxAt(s, 45, 20, 22, M.stone, 0, 30, 0); boxAt(s, 46.4, 1.4, 23.4, M.stone2, 0, 43, 0); boxAt(s, 46.4, 1, 23.4, M.stone2, 0, 29.4, 0); boxAt(s, 40, 1.4, 17, M.stone2, 0, 50, 0); put('box', 0, 22, 0, 14.8, 8, 22.2, 0, 0x2a2622); [[-15, 9, 11.2], [15, 9, 11.2], [-15, 9, -11.2], [15, 9, -11.2]].forEach(function (e) { put('box', e[0], 4, e[2], 9, 14, .6, 0, 0x8f8672); }); put('nglow', 0, 30.2, 0, 14, .4, 20, 0, 0xffe2b0); }, PRA[0], PRA[1], a + Math.PI / 2); sub.position.y = y;
+    disc(g, 120, 120, smat('pave', 40, 40), PRA[0], y + .12, PRA[1]); for (i = 0; i < 60; i++) { t = i / 60 * 6.2832; put('nglow', PRA[0] + Math.cos(t) * 95, y + .8, PRA[1] + Math.sin(t) * 95, 3.4, .6, 1.2, -t + Math.PI / 2, i % 2 ? 0xff3a24 : 0xfff0cc); if (i % 3 === 0) trees(PRA[0] + Math.cos(t) * 132, PRA[1] + Math.sin(t) * 132, 1, 0); }
+    // --- 콩코르드 광장: 오벨리스크(23 m)와 분수 둘, 등 기둥
+    boxAt(g, 280, .3, 240, smat('pave', 60, 50), PRK[0], .08, PRK[1], a).castShadow = false; cyl(g, .6, 1.5, 23, std(0xc9a58a, .8), PRK[0], 4, PRK[1], 4); boxAt(g, 4, 4, 4, M.stone, PRK[0], 0, PRK[1]); put('glow', PRK[0], 27, PRK[1], 1, 1.6, 1, 0, 0xffd66a);
+    [-1, 1].forEach(function (sd) { p = ro(PRK[0], PRK[1], 0, sd * 62, a); cyl(g, 9, 9, .8, M.stone2, p[0], .2, p[1], 20); cyl(g, 2, 3, 5, M.copper, p[0], 1, p[1], 10); put('nglow', p[0], 1.2, p[1], 12, .3, 12, 0, 0xffe2b0); });
+    for (i = 0; i < 20; i++) { t = i / 20 * 6.2832; p = ro(PRK[0], PRK[1], Math.cos(t) * 120, Math.sin(t) * 100, a); put('metal', p[0], 0, p[1], .3, 8, .3, 0, 0x2c3a33); put('glow', p[0], 8, p[1], .9, .9, .9, 0, 0xffe0a6); }
+    // --- 그랑 팔레(1900): 유리 통 지붕과 가운데 돔, 돌 열주. 길 건너 프티 팔레. 알렉상드르 3세 다리의 금빛 기둥 넷
+    sub = guest(g, function (s) {
+      var P = [], j; for (j = 0; j <= 12; j++) P.push([-24 * Math.cos(j / 12 * Math.PI), 22 + 17 * Math.sin(j / 12 * Math.PI)]);
+      sheet(s, P, -100, 100, M.glassRoof, 6, 6); sheet(s, P.map(function (e) { return [e[0] * .8, e[1]]; }), -1, 1, M.glassRoof, 6, 6);
+      guest(s, function (s2) { sheet(s2, P, -24, -70, M.glassRoof, 6, 6); }, 0, 0, Math.PI / 2);
+      domeCap(s, 26, .78, M.glassRoof, 0, 34, 0); cyl(s, 3, 4, 6, M.lead, 0, 54, 0, 8); put('metal', 0, 60, 0, .3, 9, .3, 0, 0x8d9296);
+      boxAt(s, 240, 22, 9, M.stone, 0, 0, 28); boxAt(s, 210, 22, 9, M.stone, 0, 0, -28); boxAt(s, 9, 22, 56, M.stone, -110, 0, 0); boxAt(s, 9, 22, 56, M.stone, 110, 0, 0); boxAt(s, 50, 22, 60, M.stone, 0, 0, -60);
+      for (j = -28; j <= 28; j++) if (Math.abs(j) > 2) put('box', j * 4, 3, 33, 1.3, 16, 1.3, 0, 0xcabfa4);
+      [[-12, 33], [12, 33]].forEach(function (e) { put('box', e[0], 0, e[1], 7, 27, 4, 0, 0xb9ae96); put('ball', e[0], 29, e[1], 3, 2.4, 2, 0, 0x2f5a4c); });
+    }, -700, -2661, prAng([-608, -2424], [-640, -2900])); sub.position.y = 0;
+    sub = guest(g, function (s) { boxAt(s, 120, 16, 10, M.stone, 0, 0, 40); boxAt(s, 120, 16, 10, M.stone, 0, 0, -40); boxAt(s, 10, 16, 80, M.stone, -55, 0, 0); boxAt(s, 10, 16, 80, M.stone, 55, 0, 0); domeCap(s, 13, 1, M.lead, 0, 18, 40); boxAt(s, 28, 18, 14, M.stone, 0, 0, 40); for (i = -12; i <= 12; i++) if (Math.abs(i) > 3) put('box', i * 4.4, 2, 45.6, 1.2, 12, 1.2, 0, 0xcabfa4); }, -520, -2650, prAng([-608, -2424], [-640, -2900]) + Math.PI); sub.position.y = 0;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (e) { p = ro(-608, -2424, e[0] * 86, e[1] * 22, prAng([-608, -2330], [-608, -2520])); put('box', p[0], 2, p[1], 4.4, 15, 4.4, 0, 0xb9ae96); put('ball', p[0], 19, p[1], 2.4, 2.6, 2.4, 0, 0xc9a23a); put('glow', p[0], 17.5, p[1], 1, 1, 1, 0, 0xffe0a6); });
+    // --- 튈르리 정원과 루브르: 가운데 큰 길과 둥근 못 둘, 나무 밭, 카루젤 개선문, 유리 피라미드, 긴 두 날개와 쿠르 카레
+    a = prAng(PRK, [1018, -2113]); q = at(PRK, a);
+    p = q(430, 0); m = boxAt(g, 620, .3, 300, M.gravel, p[0], .07, p[1], a); m.castShadow = false;
+    for (i = 0; i < 420; i++) { x = 170 + r() * 500; z = (r() < .5 ? -1 : 1) * (26 + r() * 118); p = q(x, z); put('leaf', p[0], 7 + r() * 2, p[1], 5, 4.6, 5, r() * 3, hsl(.27 + r() * .04, .42, .04 + r() * .03)); }
+    [150, 700].forEach(function (e) { p = q(e, 0); cyl(g, 30, 30, .5, M.water, p[0], .1, p[1], 28); });
+    [[900, -118, 330, 22, 24], [900, 118, 330, 22, 24], [1066, -70, 20, 70, 26], [1066, 70, 20, 70, 26], [1180, -84, 170, 18, 24], [1180, 84, 170, 18, 24], [1100, 0, 18, 150, 24], [1262, 0, 18, 150, 24]].forEach(function (e) { p = q(e[0], e[1]); prPal(p[0], p[1], e[2], e[3], e[4], a, { c: 0xae9f84, rc: 0x343b43, rh: 6 }); });
+    p = q(960, 0); sub = guest(g, function (s) { var gm = M.gl[2]; tri3(s, [-17.5, 0, 17.5], [17.5, 0, 17.5], [0, 21.6, 0], gm, 4, 4); tri3(s, [17.5, 0, -17.5], [-17.5, 0, -17.5], [0, 21.6, 0], gm, 4, 4); tri3(s, [17.5, 0, 17.5], [17.5, 0, -17.5], [0, 21.6, 0], gm, 4, 4); tri3(s, [-17.5, 0, -17.5], [-17.5, 0, 17.5], [0, 21.6, 0], gm, 4, 4); put('nglow', 0, .5, 0, 30, .5, 30, 0, 0xffe7b0); }, p[0], p[1], a);
+    p = q(960, 0); m = boxAt(g, 200, .3, 190, smat('pave', 40, 40), p[0], .09, p[1], a); m.castShadow = false; p = q(790, 0); boxAt(g, 8, 15, 20, M.stone, p[0], 0, p[1], a); put('ball', p[0], 16, p[1], 2.4, 2, 2.4, 0, 0x2f5a4c);
+    // --- 뤽상부르 정원과 궁, 팡테옹(83 m), 생쉴피스의 두 탑, 노트르담(탑 69 m · 첨탑 96 m)
+    m = disc(g, 320, 260, M.gravel, 1113, prH(1113, -456) + .1, -456); for (i = 0; i < 620; i++) { t = r() * 6.2832; k = .34 + r() * .64; x = 1113 + Math.cos(t) * 320 * k; z = -456 + Math.sin(t) * 260 * k; if (z < -560 && Math.abs(x - 1113) < 90) continue; put('leaf', x, prH(x, z) + 7 + r() * 2, z, 5.4, 5, 5.4, r() * 3, hsl(.27 + r() * .04, .42, .04 + r() * .03)); }
+    cyl(g, 32, 32, .5, M.water, 1113, prH(1113, -470) + .1, -470, 8); m = disc(g, 90, 70, M.lawn, 1113, prH(1113, -456) + .16, -420);
+    [[0, -640, 90, 16, 22], [-40, -610, 14, 60, 20], [40, -610, 14, 60, 20], [0, -584, 66, 14, 20]].forEach(function (e) { prPal(1113 + e[0], e[1], e[2], e[3], e[4], 0, { rc: 0x343b43 }); });
+    y = prH(1773, -456); sub = guest(g, function (s) {
+      boxAt(s, 34, 24, 110, M.stone, 0, 0, 0); boxAt(s, 84, 24, 34, M.stone, 0, 0, 0); boxAt(s, 36, 2, 112, M.lead, 0, 24, 0); boxAt(s, 86, 2, 36, M.lead, 0, 24, 0);
+      for (i = -3; i <= 3; i++) put('box', i * 5, 0, 60, 2, 19, 2, 0, 0xcabfa4); boxAt(s, 36, 3, 14, M.stone, 0, 19, 60); pediment(s, 36, 7, 12, M.stone, 0, 22, 54, 0);
+      cyl(s, 17, 17, 6, M.stone, 0, 26, 0, 28); cyl(s, 14, 14, 16, M.stone, 0, 32, 0, 28); prRing(0, 32, 0, 15.8, 30, 1.3, 13, 0xcfc3a8); cyl(s, 16.4, 16.4, 1.4, M.stone2, 0, 45, 0, 28); cyl(s, 13, 13.6, 7, M.stone, 0, 46.4, 0, 28);
+      domeCap(s, 13.4, 1.05, M.lead, 0, 53.4, 0); cyl(s, 2.6, 3, 9, M.stone, 0, 66.6, 0, 10); domeCap(s, 3, 1.2, M.lead, 0, 75.6, 0); put('metal', 0, 79, 0, .3, 4, .3, 0, 0xc9a23a);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (e) { put('nglow', e[0] * 24, 1, e[1] * 60, 2, 1, 2, 0, 0xffd9a0); });
+    }, 1773, -456, -Math.PI / 2); sub.position.y = y;
+    sub = guest(g, function (s) { boxAt(s, 40, 26, 100, M.stone, 0, 0, -50); boxAt(s, 22, 6, 100, M.lead, 0, 26, -50); boxAt(s, 56, 22, 12, M.stone, 0, 0, 2); [-20, 20].forEach(function (e) { boxAt(s, 12, 36, 12, M.stone, e, 22, 2); cyl(s, 5, 5.6, 12, M.stone2, e, 58, 2, 12); prRing(e, 58, 2, 5.6, 10, .9, 11, 0xcabfa4); }); for (i = -4; i <= 4; i++) { put('box', i * 5.4, 0, 8.4, 1.5, 10, 1.5, 0, 0xcabfa4); put('box', i * 5.4, 11.5, 8.4, 1.4, 9.5, 1.4, 0, 0xcabfa4); } }, 800, -1100, -Math.PI / 2); sub.position.y = prH(800, -1100);
+    sub = guest(g, function (s) {
+      boxAt(s, 40, 32, 100, M.stone2, 0, 0, -62); quad(s, [-13, 32, -12], [-13, 32, -112], [0, 44, -112], [0, 44, -12], M.lead, 6, 1); quad(s, [13, 32, -112], [13, 32, -12], [0, 44, -12], [0, 44, -112], M.lead, 6, 1); boxAt(s, 60, 32, 14, M.stone2, 0, 0, -56); boxAt(s, 60, 10, 12, M.lead, 0, 32, -56);
+      boxAt(s, 41, 34, 13, M.stone, 0, 0, 0); [-14, 14].forEach(function (e) { boxAt(s, 13, 35, 13, M.stone, e, 34, 0); for (i = -1; i <= 1; i += 2) { put('box', e + i * 3, 46, 6.6, 1.6, 20, .4, 0, 0x2a2622); put('box', e + 6.6, 46, i * 3, .4, 20, 1.6, 0, 0x2a2622); put('box', e - 6.6, 46, i * 3, .4, 20, 1.6, 0, 0x2a2622); } });
+      cyl(s, 4.8, 4.8, .5, std(0x3a3f55, .5), 0, 21, 6.6, 20).rotation.x = Math.PI / 2; for (i = -1; i <= 1; i++) put('box', i * 12, 0, 6.7, 6, 10 - Math.abs(i) * 1.5, .5, 0, 0x2a2622);
+      cyl(s, .3, 4.4, 52, M.lead, 0, 44, -56, 8); for (i = 0; i < 9; i++) [-1, 1].forEach(function (sd) { put('box', sd * 24, 0, -18 - i * 10.5, 7, 20 - (i > 6 ? 5 : 0), 1.6, 0, 0x8f8672); });
+      cyl(s, 20, 20, 26, M.stone2, 0, 0, -112, 14); domeCap(s, 14, .7, M.lead, 0, 32, -112);
+    }, 2011, -1222, -Math.PI / 2 - .47); sub.position.y = 0;
+    // --- 오페라 가르니에(초록 구리 돔), 퐁피두 센터(색 배관), 마들렌, 생오귀스탱 돔
+    sub = guest(g, function (s) { boxAt(s, 70, 24, 60, M.stone, 0, 0, 40); boxAt(s, 100, 26, 70, M.stone, 0, 0, -30); boxAt(s, 52, 22, 46, M.stone2, 0, 26, -38); pediment(s, 52, 9, 46, M.copper, 0, 48, -61, 0); domeCap(s, 22, .62, M.copper, 0, 26, 28); cyl(s, 2.4, 3, 5, M.copper, 0, 39, 28, 8); [-28, 28].forEach(function (e) { put('ball', e, 27, 66, 2.6, 3.4, 2.6, 0, 0xc9a23a); }); for (i = -7; i <= 7; i++) put('box', i * 4.4, 8, 70.4, 1.5, 13, 1.5, 0, 0xcabfa4); put('nglow', 0, 6, 71.4, 62, 1, .4, 0, 0xffd9a0); }, 710, -3314, .16); sub.position.y = prH(710, -3314);
+    sub = guest(g, function (s) { boxAt(s, 166, 42, 60, M.gl[1], 0, 0, 0); for (i = 0; i < 13; i++) { put('box', -78 + i * 13, 0, -31.4, 1, 42, 1, 0, 0xe8e8e2); put('box', -78 + i * 13, 0, 31.4, 1, 42, 1, 0, 0xe8e8e2); } for (i = 0; i < 24; i++) put('box', -80 + i * 7, 2 + (i % 5) * 7, -33, 2.2, 30 - (i % 4) * 5, 2.2, 0, [0x2a62b0, 0x2f8a4a, 0xc0392b, 0xe2b52a][i % 4]); for (i = 0; i < 6; i++) put('box', -70 + i * 26, 5 + i * 6, 33.4, 28, 3, 3, 0, 0xd9d9d6); put('nglow', 0, 43, 0, 166, .6, 60, 0, 0xfff1d6); }, 2220, -2068, .1); sub.position.y = 0;
+    sub = guest(g, function (s) { boxAt(s, 43, 4, 108, M.stone2, 0, 0, 0); boxAt(s, 34, 20, 98, M.stone, 0, 4, 0); for (i = 0; i < 18; i++) [-1, 1].forEach(function (sd) { put('box', sd * 19.4, 4, -50 + i * 5.9, 1.7, 19, 1.7, 0, 0xcabfa4); }); for (i = -3; i <= 4; i++) { put('box', i * 5 - 2.5, 4, 52, 1.7, 19, 1.7, 0, 0xcabfa4); put('box', i * 5 - 2.5, 4, -52, 1.7, 19, 1.7, 0, 0xcabfa4); } boxAt(s, 43, 3, 108, M.stone, 0, 23, 0); pediment(s, 43, 7, 108, M.lead, 0, 26, -54, 0); }, -265, -3060, .12); sub.position.y = prH(-265, -3060);
+    y = prH(-420, -3780); boxAt(g, 40, 30, 80, M.stone, -420, y, -3780, .3); cyl(g, 12, 12, 14, M.stone, -420, y + 30, -3780, 16); prDome(g, M.lead, -420, y + 44, -3780, 12.4, 1.1, 2.2, 5);
+    // --- 묘지와 식물원, 몽소 공원, 뷔트쇼몽, 페르라셰즈: 나무와 풀밭
+    [[520, 350, 280, 190, 300, 1], [-950, -4050, 200, 140, 170, 0], [2717, -211, 320, 140, 260, 0], [4500, -4200, 290, 250, 420, 0], [5200, -2100, 370, 320, 520, 0]].forEach(function (e) {
+      m = boxAt(g, e[2] * 1.9, .3, e[3] * 1.9, e[5] ? M.gravel : M.lawn, e[0], prH(e[0], e[1]) + .06, e[1], e[5] ? -.25 : 0); m.castShadow = false; if (e[5]) m.visible = true;
+      for (i = 0; i < e[4]; i++) { x = e[0] + (r() * 2 - 1) * e[2] * .95; z = e[1] + (r() * 2 - 1) * e[3] * .95; put('leaf', x, prH(x, z) + 6 + r() * 3, z, 5.6, 5, 5.6, r() * 3, hsl(.27 + r() * .05, .42, .04 + r() * .03)); if (e[5] && i % 2) put('box', x + 6, prH(x, z), z + 5, 2.2, 1.2 + r(), 1.2, r() * 3, 0x8f8a80); }
+    });
+    // --- 불로뉴 숲(서쪽의 큰 숲과 호수), 롱샹 쪽
+    for (i = 0; i < 5200; i++) { t = r() * 6.2832; k = Math.sqrt(r()); x = -4900 + Math.cos(t) * 1240 * k; z = -3000 + Math.sin(t) * 1740 * k; if (Math.abs(x + 4350) < 60 && Math.abs(z + 3300) < 500) continue; a = 16 + r() * 12; put('leaf', x, a * .22, z, a, a * (.55 + r() * .2), a, r() * 3, hsl(.27 + r() * .06, .4, .03 + r() * .028)); }
+    boxAt(g, 110, .4, 980, M.water, -4350, .1, -3300, .08).castShadow = false;
+    // --- 라데팡스: 그랑드 아르슈(110 m 의 속 빈 정육면체)와 초고층 무리. 에투알에서 뻗은 축 위에 선다
+    a = prAng([-4606, -4826], PRD); q = at(PRD, a);
+    sub = guest(g, function (s) { var wm = std(0xd9d9d4, .5, .1); boxAt(s, 19, 110, 112, M.gl[2], -45, 0, 0); boxAt(s, 19, 110, 112, M.gl[2], 45, 0, 0); boxAt(s, 108, 19, 112, wm, 0, 91, 0); boxAt(s, 108, 6, 112, wm, 0, 0, 0); put('nglow', 0, 89.6, 0, 70, .6, 110, 0, 0xfff1d6); put('nglow', -35.2, 8, 0, .5, 80, 110, 0, 0xdfeaff); put('nglow', 35.2, 8, 0, .5, 80, 110, 0, 0xdfeaff); }, PRD[0], PRD[1], a + Math.PI / 2 + .11); sub.position.y = 12;
+    p = q(-520, 0); m = boxAt(g, 1150, 13, 110, std(0x77756e, .9), p[0], -1, p[1], a); m.castShadow = false;
+    [[-140, -150, 231, 44, 40], [-230, 170, 220, 38, 38], [-330, -140, 194, 40, 36], [-420, 180, 187, 44, 44], [-470, -170, 187, 36, 50], [-560, 150, 184, 44, 44], [-640, -150, 178, 40, 40], [-720, 190, 171, 36, 36], [-800, -160, 165, 46, 34], [-880, 150, 161, 60, 36], [-960, -150, 155, 40, 40], [-1040, 170, 148, 36, 36],
+      [-60, 190, 150, 40, 34], [-300, 280, 140, 34, 34], [-520, -280, 142, 38, 32], [-700, 300, 128, 40, 30], [-860, -270, 130, 34, 34], [-1120, -130, 120, 40, 30], [-1180, 120, 110, 44, 28], [-380, -300, 118, 30, 30], [-980, 290, 112, 36, 30], [100, -160, 166, 36, 36], [170, 150, 120, 40, 30], [-620, -330, 100, 44, 26], [-150, 320, 98, 40, 26], [-1260, -40, 96, 30, 30], [-780, -360, 92, 50, 24], [60, 330, 90, 36, 26]].forEach(function (e, n) {
+      p = q(e[0], e[1]); sub = guest(g, function (s) { sdTower(s, M.gl[n % 3], 0, 0, e[3], e[4], e[2], 0, 110, [0xd9dcdc, 0x3a4047, 0xbfc4c8][n % 3], n % 4 === 0 ? 0xbfe0ff : 0xfff1d6); }, p[0], p[1], a + (n % 3) * .2); sub.position.y = 10;
+    });
+    band(g, { n: 60, type: 'apt,office', x: [-7600, -5000], z: [-6600, -4300], h: [30, 70], y: 20, seed: 7741, avoid: [[-5650, -5330, 620]] });
+    // --- 그 밖의 높은 건물: 프롱 드 센(15구 강가의 탑들), 13구의 탑과 국립도서관, 몽파르나스 둘레, 포르트 마요, 생드니 쪽
+    [[-2950, -780, 98], [-3040, -700, 98], [-2880, -620, 95], [-3120, -560, 98], [-2990, -480, 100], [-3200, -420, 90], [-2850, -900, 86], [-3260, -640, 98], [-3090, -860, 92], [-2760, -520, 84], [-3350, -300, 80], [-3180, -180, 88],
+      [2700, 1500, 104], [2850, 1650, 104], [2600, 1750, 100], [3000, 1450, 96], [2750, 1950, 104], [3150, 1800, 90], [2450, 1600, 88], [3300, 1300, 80], [2950, 2100, 98], [4150, 1000, 79], [4270, 900, 79], [4040, 880, 79], [4160, 780, 79], [4700, 1600, 180], [4760, 1680, 125],
+      [-2907, -3940, 137], [-2600, -1100 + 2200, 180], [-420, 500, 60], [-700, 220, 84], [5600, -4700, 90], [5750, -4550, 84], [1200, -6600, 90], [4800, -5300, 100], [6300, -2700, 110], [6400, -2600, 110]].forEach(function (e, n) { sub = guest(g, function (s) { sdTower(s, M.gl[n % 3], 0, 0, 30 + (n % 4) * 4, 24 + (n % 3) * 4, e[2], 0, 100, [0xd9dcdc, 0x3a4047, 0xbfc4c8][n % 3]); }, e[0], e[1], n * .7); sub.position.y = prH(e[0], e[1]); });
+  }
+  function prTower(g, M) {   // 몽파르나스 타워(210 m · 59층): 볼록 렌즈 꼴 평면의 짙은 유리 탑과 옥상 테라스. 제 좌표의 +x 가 긴 축(북북동), -z 가 서북서쪽 넓은 면(카메라가 선 쪽). y 0 이 탑 발치
+    var rings = [], fr = std(0x30343a, .5, .5), i, k, t, R, x, z, L = [];
+    for (k = 0; k <= 1; k++) { R = []; for (i = 0; i <= 40; i++) { t = i / 40 * 4; x = t < 1 ? -25 + 50 * t : t < 2 ? 25 : t < 3 ? 25 - 50 * (t - 2) : -25; z = t < 1 ? -(16 - 9 * Math.pow(2 * t - 1, 2)) : t < 2 ? -7 + 14 * (t - 1) : t < 3 ? 16 - 9 * Math.pow(2 * (t - 2) - 1, 2) : 7 - 14 * (t - 3); R.push([x, k * 206, z]); } rings.push(R); }
+    loft(g, rings, M.tower, 132, 206); for (x = -22.5; x <= 22.6; x += 5) { z = 16 - 9 * Math.pow((Math.abs(x) + 2.5) / 25, 2); boxAt(g, 5.02, 1.2, 2 * z, fr, x, 206, 0); if (Math.abs(x) < 18) boxAt(g, 5.02, 2.6, 2 * z - 1.6, fr, x, 207.2, 0); }
+    [-1, 1].forEach(function (sd) { put('box', sd * 25.4, 0, 0, 1.2, 207, 14.6, 0, 0x1c1a18); put('nglow', 0, 205.4, sd * 12.2, 40, .7, .3, 0, 0xfff1d6); });
+    // 옥상 테라스(바닥 y 210): 나무 바닥, 둘레의 유리 가림벽(기둥만 그린다. 2.5 m 마다, 카메라는 두 기둥 사이), 가운데 설비 동과 안테나, 긴 의자, 방위 안내판, 바닥 등
+    boxAt(g, 33, .3, 22.4, smat('plank', 12, 8), 0, 209.7, 0).castShadow = false;
+    for (x = -16.25; x <= 16.26; x += 2.5) [-11, 11].forEach(function (zz) { put('metal', x, 210, zz, .09, 2.9, .09, 0, 0x8d9296); });
+    for (z = -8.75; z <= 8.76; z += 2.5) [-16.25, 16.25].forEach(function (xx) { put('metal', xx, 210, z, .09, 2.9, .09, 0, 0x8d9296); });
+    [-11, 11].forEach(function (zz) { put('metal', 0, 212.86, zz, 32.5, .06, .08, 0, 0x8d9296); put('metal', 0, 210, zz, 32.5, .1, .08, 0, 0x5a5f64); put('nglow', 0, 210.02, zz * .97, 32, .04, .12, 0, 0xbfe0ff); }); [-16.25, 16.25].forEach(function (xx) { put('metal', xx, 212.86, 0, .08, .06, 22, 0, 0x8d9296); put('metal', xx, 210, 0, .08, .1, 22, 0, 0x5a5f64); });
+    boxAt(g, 13, 3.6, 6, std(0x2a2d31, .7), -2, 210, 1.5); boxAt(g, 6, 2.6, 4, M.gl[1], 9, 210, 2); put('metal', -4, 213.6, 1.5, .5, 22, .5, 0, 0xd9dcdc); put('glow', -4, 235.6, 1.5, .8, .8, .8, 0, 0xff3b30); put('metal', 1, 213.6, 2.5, .3, 9, .3, 0, 0xb9bcbf);
+    [[-13, -7.6, 0], [-9, 7.4, 3.14], [13, -7.6, 0], [13.5, 6.6, 3.14], [-14.6, 2, 1.57]].forEach(function (e) { bench(e[0], 210, e[1], e[2]); });
+    [[-12.5, -10.4], [0, -10.4], [12.5, -10.4], [-10, 10.4], [10, 10.4]].forEach(function (e) { put('metal', e[0], 210, e[1], .08, .9, .08, 0, 0x4a4f54); put('box', e[0], 210.9, e[1], 1.5, .06, .5, 0, 0xd9d2bf); });
+    // 발치: 낮은 상가 동과 광장, 역 앞의 긴 건물
+    boxAt(g, 150, 16, 110, std(0x6f6a62, .85), 40, 0, 52); boxAt(g, 152, .6, 112, std(0x4a4d50, .9), 40, 16, 52); boxAt(g, 40, 50, 30, M.gl[1], 86, 16, 80);
+    for (i = 0; i < 24; i++) put('box', -30 + (i % 8) * 20, 16.6, 20 + Math.floor(i / 8) * 28, 6, 2.2, 5, 0, 0x8d9296);
+  }
+  function prStation(g, M) {   // 몽파르나스 역: 타워 남서쪽, 역을 ㄷ자로 두른 긴 판상형 건물 셋과 선로 위 정원(아틀랑티크 정원), 남서쪽으로 뻗는 철길
+    var r = rnd(7750), y = prH(-230, 330), a = -.75, i, p, m;
+    [[0, -150, 240, 18, 58], [-112, 0, 18, 300, 54], [112, 0, 18, 300, 54]].forEach(function (e) { p = ro(-230, 330, e[0], e[1], a); building(g, 'apt', p[0], y, p[1], Math.max(e[2], e[3]), e[4], 18, a + (e[3] > e[2] ? Math.PI / 2 : 0), r); });
+    p = ro(-230, 330, 0, 20, a); m = boxAt(g, 200, 19, 250, std(0x5f5d58, .9), p[0], y, p[1], a); m = boxAt(g, 190, .4, 240, M.lawn, p[0], y + 19, p[1], a); m.castShadow = false;
+    for (i = 0; i < 90; i++) { p = ro(-230, 330, (r() - .5) * 180, 20 + (r() - .5) * 230, a); put('leaf', p[0], y + 24, p[1], 4.6, 4.2, 4.6, r() * 3, hsl(.28, .42, .045 + r() * .03)); }
+    m = boxAt(g, 1150, .3, 120, std(0x3a3733, 1), -900, prH(-900, 1050) * .5 + .1, 1050, -.72); m.castShadow = false;
+    for (i = -5; i <= 5; i++) { p = ro(-900, 1050, 0, i * 9, -.72); put('metal', p[0], prH(-900, 1050) * .5 + .3, p[1], 1150, .2, .5, -.72, 0x8d8a84); }
+    [[-60, 14], [200, -22], [-340, -4]].forEach(function (e, n) { p = ro(-900, 1050, e[0], e[1], -.72); put('box', p[0], prH(-900, 1050) * .5 + .5, p[1], 200, 3.6, 3, -.72, n % 2 ? 0x2f4f8a : 0xc9ccd0); put('nglow', p[0], prH(-900, 1050) * .5 + 2.2, p[1], 196, .8, 3.1, -.72, 0xffe7b0); });
+  }
+  function prFabric(g, M, o) {   // 오스만식 블록(돌 벽 6층 + 함석 망사르 지붕 + 안마당)을 구역마다 다른 방향의 격자로 채운다. o.near([[x, z, 반지름] …]) 안은 안마당이 뚫린 고리 꼴, 밖은 지붕에 안마당을 그린 한 덩이
+    var r = rnd(7501), seeds = [], S = prSeine(), Z = prZones(), CR = [0x7d735e, 0x766c58, 0x847a66, 0x6e6654, 0x80755c, 0x5c5446, 0x887c66, 0x746850], ZN = [0x1b2430, 0x202a36, 0x18202a, 0x242c38, 0x1d2732, 0x283038],
+      TR = [0x5a2f20, 0x6a3a26, 0x4a2a1e, 0x3c4650, 0x5f3524], n = [0, 0, 0], sx, sz, s, i, j, k, x, z, e, px, pz, w, d, h, y, rot, c, sn, best, sec, dd, rad, q, ok, near, D, p, cc, zc, lx, lz;
+    for (sx = -9800; sx <= 9400; sx += 1050) for (sz = -10800; sz <= 5600; sz += 1050) { x = sx + (r() - .5) * 700; z = sz + (r() - .5) * 700; e = Math.sqrt(Math.pow((x - PRC[0]) / 5900, 2) + Math.pow((z - PRC[1]) / 4700, 2)); if (e > 1.95) { r(); r(); r(); continue; } seeds.push([x, z, r() * 3.1416, 80 + r() * 30, 58 + r() * 20, e]); }
+    seeds.push([-1700, -1000, prAng(PRM, PRE), 92, 62, .7], [-1150, -1900, prAng(PRM, PRE), 96, 64, .6], [200, -900, prAng([40, -100], [857, -1323]), 90, 60, .5], [PRSC[0] - 100, PRSC[1] + 620, .1, 84, 58, .9], [PRSC[0] + 500, PRSC[1] + 300, 1.3, 80, 56, .9]);
+    seeds.forEach(function (sd, si) {
+      c = Math.cos(sd[2]); sn = Math.sin(sd[2]);
+      for (i = -9; i <= 9; i++) for (j = -13; j <= 13; j++) {
+        px = sd[3]; pz = sd[4]; x = sd[0] + i * px * c + j * pz * sn; z = sd[1] - i * px * sn + j * pz * c;
+        best = 1e12; sec = 1e12; q = -1; for (k = 0; k < seeds.length; k++) { dd = (x - seeds[k][0]) * (x - seeds[k][0]) + (z - seeds[k][1]) * (z - seeds[k][1]); if (dd < best) { sec = best; best = dd; q = k; } else if (dd < sec) sec = dd; }
+        if (q !== si || Math.sqrt(sec) - Math.sqrt(best) < 15) continue;
+        e = Math.sqrt(Math.pow((x - PRC[0]) / 5900, 2) + Math.pow((z - PRC[1]) / 4700, 2)); if (e > 1.85) continue;
+        w = px - 12 - r() * 5; d = pz - 11 - r() * 4; rad = Math.min(w, d) * .5; ok = true;
+        if (e > 1.05) { if (r() < (e - 1.05) * .9) continue; w *= .8; d *= .8; }
+        if (prSegD(S, x, z) < 78 + rad) continue;
+        for (k = 0; k < PRAX.length && ok; k++) if (prSegD(PRAX[k], x, z, 3) < PRAX[k][0] / 2 + rad + 2) ok = false;
+        for (k = 0; k < Z.length && ok; k++) if (prIn(Z[k], x, z, rad * .8)) ok = false;
+        if (o.avoid) for (k = 0; k < o.avoid.length && ok; k++) if ((x - o.avoid[k][0]) * (x - o.avoid[k][0]) + (z - o.avoid[k][1]) * (z - o.avoid[k][1]) < Math.pow(o.avoid[k][2] + rad, 2)) ok = false;
+        if (!ok) continue;
+        y = prH(x, z); rot = sd[2]; cc = CR[Math.floor(r() * CR.length)]; zc = ZN[Math.floor(r() * ZN.length)];
+        if (e > 1.05) {   // 성 밖(뇌이·불로뉴·생드니 …): 낮은 집과 붉은 기와가 섞인다
+          h = 9 + r() * 9; PRL.wall.push([x, y - 3, z, w, h + 3, d, rot, cc]); if (r() < .5) PRL.gable.push([x, y + h, z, w, 3 + r() * 2, d, rot, TR[Math.floor(r() * TR.length)]]); else PRL.roofB.push([x, y + h, z, w, 3, d, rot, zc]);
+          if (r() < .5) put('nglow', x + w * .55 * c, y + 4, z - w * .55 * sn, 1.6, .8, 1.6, 0, 0xffc98a); n[2]++; continue;
+        }
+        h = 18.5 + r() * 4.5 - (y > 40 ? 3 : 0); near = false; if (o.near) for (k = 0; k < o.near.length; k++) if ((x - o.near[k][0]) * (x - o.near[k][0]) + (z - o.near[k][1]) * (z - o.near[k][1]) < o.near[k][2] * o.near[k][2]) near = true;
+        if (r() < .035) { h += 12 + r() * 16; PRL.wall.push([x, y - 5, z, w * .7, h + 5, d * .7, rot, 0x8a8880]); put('box', x, y + h, z, w * .7, .6, d * .7, rot, 0x4a4d50); put('box', x, y + h, z, w * .3, 2.8, d * .3, rot, 0x6b7076); n[1]++; continue; }   // 드문 현대식 건물
+        put('nglow', x + (w * .5 + 5) * c + (d * .5 + 5) * sn, y + 5.5, z - (w * .5 + 5) * sn + (d * .5 + 5) * c, 1.5, .7, 1.5, 0, 0xffc98a);   // 네거리의 가로등
+        if (!near) { PRL.wall.push([x, y - 5, z, w, h + 5, d, rot, cc]); PRL.roofB.push([x, y + h, z, w, 4.6, d, rot, zc]); n[1]++; continue; }
+        D = 11 + r() * 2;
+        PRL.wall.push([x, y - 5, z, w, h + 5, d, rot, cc]); PRL.wall.push([x, y, z, w - 2 * D, h, d - 2 * D, rot, CR[5]]);
+        [-1, 1].forEach(function (sg) {
+          p = ro(x, z, 0, sg * (d / 2 - D / 2), rot); PRL.roofW.push([p[0], y + h, p[1], w, 4.6, D, rot, zc]);
+          for (k = 0; k < 3; k++) { q = ro(x, z, (k - 1) * w * .3 + (r() - .5) * 6, sg * (d / 2 - D / 2), rot); put('box', q[0], y + h + 4.6, q[1], .9, 1.5, D * .62, rot, 0x4f2e22); }
+          p = ro(x, z, sg * (w / 2 - D / 2), 0, rot); PRL.roofW.push([p[0], y + h, p[1], d - 2 * D + .2, 4.6, D, rot + Math.PI / 2, zc]);
+          q = ro(x, z, sg * (w / 2 - D / 2), (r() - .5) * 8, rot); put('box', q[0], y + h + 4.6, q[1], D * .62, 1.5, .9, rot, 0x4f2e22);
+        });
+        if (r() < .4) put('leaf', x, y + 5, z, 3.4, 3.6, 3.4, r() * 3, hsl(.28, .42, .05));
+        n[0]++;
+      }
+    });
+    return n;
+  }
+  function prAxes(g, M) {   // 큰길: 플라타너스 가로수 줄, 가로등 불빛, 밤의 차량 불빛 궤적. 센강의 물과 강변길, 다리
+    var r = rnd(7760), S = prSeine(), i, k, a, b, dx, dz, l, n, t, x, z, w, P, p, q, rot;
+    PRAX.forEach(function (ax) {
+      w = ax[0];
+      for (k = 3; k < ax.length - 1; k++) {
+        a = ax[k]; b = ax[k + 1]; dx = b[0] - a[0]; dz = b[1] - a[1]; l = Math.sqrt(dx * dx + dz * dz); n = Math.floor(l / 12);
+        for (i = 1; i < n; i++) { t = i / n; x = a[0] + dx * t; z = a[1] + dz * t; [-1, 1].forEach(function (sd) { var ox = -dz / l * sd * (w / 2 - 3.5), oz = dx / l * sd * (w / 2 - 3.5), y = prH(x, z); if (ax[1]) put('leaf', x + ox, y + 7.4 + r() * 1.6, z + oz, 4.8, 4.4, 4.8, r() * 3, hsl(.27 + r() * .04, .42, .04 + r() * .03)); if (i % 3 === 0) put('nglow', x + ox * .8, y + 7, z + oz * .8, 1.3, .6, 1.3, 0, 0xffd08a); }); }
+      }
+      if (ax[2]) { P = ax.slice(3).map(function (e) { return [e[0], prH(e[0], e[1]) + .8, e[1]]; }); vwGlow(g, P, [-w * .12, -w * .24], 0, 0xff3a24, .55); vwGlow(g, P, [w * .12, w * .24], 0, 0xfff0cc, .55); }
+    });
+    P = S.map(function (e) { return [e[0], .3, e[1]]; });
+    sweep(g, P, [[-64, 0], [64, 0]], M.water, 60, 60).castShadow = false; sweep(g, P, [[-86, .35], [-64, .35]], M.gravel, 20, 20).castShadow = false; sweep(g, P, [[64, .35], [86, .35]], M.gravel, 20, 20).castShadow = false;
+    for (i = 4; i < S.length - 4; i++) { a = S[i - 1]; b = S[i + 1]; dx = b[0] - a[0]; dz = b[1] - a[1]; l = Math.sqrt(dx * dx + dz * dz); [-1, 1].forEach(function (sd) { for (k = 0; k < 6; k++) { x = S[i][0] - dz / l * sd * 80 + dx / l * (k - 3) * 18; z = S[i][1] + dx / l * sd * 80 + dz / l * (k - 3) * 18; put('leaf', x, 8, z, 5, 4.6, 5, r() * 3, hsl(.27 + r() * .04, .42, .04 + r() * .03)); if (k % 2) put('nglow', x, 6.5, z, 1.3, .6, 1.3, 0, 0xffd08a); } }); }
+    [[3890, 456, 30], [3194, -345, 30], [2600, -850, 20], [2051 - 240, -1380, 20], [1400, -1657, 22], [990, -1830, 16], [593, -1990, 20], [200, -2190, 14], [-176, -2380, 34], [-608, -2424, 40], [-1000, -2420, 30], [-1531, -2380, 36], [-1850, -2190, 10], [-2154, -1968, 35], [-2505, -1523, 26], [-3069, -900, 30], [-3399, -489, 22], [-3948, 289, 26], [-4606, -4826, 34], [-6600, -3300, 24], [-7050, -600, 24]].forEach(function (e, n2) {
+      k = 0; t = 1e12; for (i = 1; i < S.length - 1; i++) { l = (S[i][0] - e[0]) * (S[i][0] - e[0]) + (S[i][1] - e[1]) * (S[i][1] - e[1]); if (l < t) { t = l; k = i; } }
+      a = S[k - 1]; b = S[k + 1]; dx = b[0] - a[0]; dz = b[1] - a[1]; l = Math.sqrt(dx * dx + dz * dz); p = [S[k][0] + dz / l * 84, S[k][1] - dx / l * 84]; q = [S[k][0] - dz / l * 84, S[k][1] + dx / l * 84];
+      vwBridge(g, p, q, 7.5, e[2], { span: 42, wy: .3, lit: n2 === 9 ? 0xffe9a8 : 0xffd9a0, th: .9, girder: 0xa39c8c });
+      if (n2 === 14) { rot = Math.atan2(-(q[1] - p[1]), q[0] - p[0]); put('metal', (p[0] + q[0]) / 2, 12, (p[1] + q[1]) / 2, 170, 1.4, 9, rot, 0x6f7a72); for (i = -7; i <= 7; i++) put('metal', (p[0] + q[0]) / 2 + (q[0] - p[0]) / 168 * i * 11, 8.6, (p[1] + q[1]) / 2 + (q[1] - p[1]) / 168 * i * 11, .7, 3.6, 7, rot, 0x6f7a72); }   // 비르아켐 다리의 지하철 고가
+    });
+    [[1850, -1330, 210, 0], [2330, -1150, 130, 1]].forEach(function (e) { for (i = 0; i < 26; i++) { x = e[0] + (r() - .5) * e[2] * 1.6; z = e[1] - (x - e[0]) * .4 + (r() - .5) * 60; PRL.wall.push([x, -3, z, 50, 23, 34, .38, 0x9c9078]); PRL.roofB.push([x, 20, z, 50, 4.6, 34, .38, 0x3c4650]); } });   // 시테섬 · 생루이섬
+  }
+  function prFar(g, M) {   // 성 밖의 언덕과 숲(몽발레리앵 · 생클루 · 뫼동 · 몽모랑시 쪽), 먼 교외의 낮은 건물, 페리페리크의 불빛
+    var r = rnd(7770), i, a, d, w, m, t, P = [];
+    function Mt(mx, mz, rad, mh, seed, far, nb) { m = mount(g, mx, mz, rad, mh, seed, far ? hsl(.37, .27, .05) : hsl(.29, .4, .012)); m.position.y -= far ? 0 : 7; m.material.envMapIntensity = .1; for (i = 0; i < nb; i++) { a = r() * 6.283; d = .08 + .92 * Math.sqrt(r()); w = (far ? 40 : 26) + r() * (far ? 40 : 22); put('leaf', mx + Math.cos(a) * d * rad, -3 + mh * (1 - Math.pow(d, 1.667)) - w * .25, mz + Math.sin(a) * d * rad, w, w * (.6 + r() * .3), w, r() * 3, far ? hsl(.33 + r() * .04, .3, .05 + r() * .025) : hsl(.27 + r() * .05, .4, .026 + r() * .024)); } }
+    Mt(-7900, -3350, 900, 129, 7771, 0, 700); Mt(-8300, 300, 1500, 125, 7772, 0, 1300); Mt(-7000, 3800, 2400, 140, 7773, 0, 1800); Mt(-10500, -1500, 2200, 140, 7774, 1, 500); Mt(-11500, 3500, 2600, 150, 7775, 1, 500);
+    Mt(-9500, -8500, 2200, 130, 7776, 1, 500); Mt(-3000, -14500, 3200, 160, 7777, 1, 500); Mt(3500, -15500, 3000, 150, 7778, 1, 400); Mt(11000, -6000, 2600, 100, 7779, 1, 400); Mt(-2000, 7600, 2600, 120, 7780, 1, 500); Mt(4000, 8600, 2800, 100, 7781, 1, 400); Mt(10500, 3500, 2600, 90, 7782, 1, 400);
+    put('metal', -7900, 120, -3350, 1.4, 60, 1.4, 0, 0xb9bcbf); put('glow', -7900, 180, -3350, 1.6, 1.6, 1.6, 0, 0xff3b30);
+    band(g, { n: 150, type: 'apt,low,low', x: [-12500, -7300], z: [-12000, 6000], h: [24, 48], seed: 7783, avoid: [[-7900, -3350, 900], [-8300, 300, 1500], [-7000, 3800, 2400], [-10500, -1500, 2200], [-11500, 3500, 2600], [-9500, -8500, 2200]] });
+    band(g, { n: 120, type: 'apt,low,low', x: [-7000, 9000], z: [-14500, -10500], h: [24, 50], seed: 7784 }); band(g, { n: 110, type: 'apt,low,low', x: [-6500, 10000], z: [3600, 8000], h: [24, 48], seed: 7785, avoid: [[-7000, 3800, 2400], [-2000, 7600, 2600], [4000, 8600, 2800]] }); band(g, { n: 90, type: 'apt,low,low', x: [8300, 13000], z: [-9000, 4000], h: [24, 46], seed: 7786 });
+    for (i = 0; i <= 72; i++) { t = i / 72 * 6.2832; P.push([PRC[0] + Math.cos(t) * 6000, 1, PRC[1] + Math.sin(t) * 4800]); }
+    vwGlow(g, P, [-9, -5], 0, 0xff3a24, 1.5); vwGlow(g, P, [5, 9], 0, 0xfff0cc, 1.5);
+  }
+  // 사크레쾨르 대성당과 루이즈 미셸 공원. 제 좌표: 대성당 정면 한가운데의 앞마당(파르비) 바닥이 원점(y 0), +z 가 남쪽(내리막·시내), +x 가 동쪽.
+  // scF(z): 가운데 축의 땅 높이 — 앞마당(z 9 ~ 32) → 큰 계단(32 ~ 50, 9 m 내려감) → 전망 테라스(50 ~ 66) → 분수 벽(66 ~ 72, 8 m) → 잔디 비탈(72 ~ 190) → 생피에르 광장(-37 m)
+  function scF(z) { return z < 32 ? 0 : z < 50 ? -9 * (z - 32) / 18 : z < 66 ? -9 : z < 72 ? -9 - 8 * (z - 66) / 6 : z < 190 ? -17 - 19 * (z - 72) / 118 : z < 196 ? -36 - (z - 190) / 6 : -37; }
+  function scT(x, z) { var b = Math.max(ss(112, 186, Math.abs(x)), ss(247, 300, z), ss(150, 205, -z)); return b <= 0 ? scF(z) : scF(z) * (1 - b) + (prH(x + PRSC[0], z + PRSC[1]) - SCH) * b; }   // 공원 둘레에서 몽마르트르 언덕 땅(prH)으로 이어지는 땅 높이
+  function scLamp(x, y, z) { put('metal', x, y, z, .16, 3.9, .16, 0, 0x26302b); put('metal', x, y + 3.9, z, .5, .12, .5, 0, 0x26302b); put('glow', x, y + 4, z, .42, .5, .42, 0, 0xffe2a8); put('metal', x, y + 4.5, z, .5, .14, .5, 0, 0x26302b); }
+  function scBalu(x0, x1, y, z, rotZ) {   // 돌 난간 한 줄(x 방향. rotZ 가 참이면 z 방향으로 x0~x1 이 z, z 가 x)
+    var L = x1 - x0, n = Math.round(L / .5), i, c = (x0 + x1) / 2;
+    if (rotZ) { put('box', z, y + .86, c, .3, .16, L, 0, 0xcfcabd); put('box', z, y, c, .34, .14, L, 0, 0xcfcabd); for (i = 0; i <= n; i++) put('box', z, y + .14, x0 + L * i / n, i % 8 ? .13 : .34, .74, i % 8 ? .13 : .34, 0, 0xc4bfb2); }
+    else { put('box', c, y + .86, z, L, .16, .3, 0, 0xcfcabd); put('box', c, y, z, L, .14, .34, 0, 0xcfcabd); for (i = 0; i <= n; i++) put('box', x0 + L * i / n, y + .14, z, i % 8 ? .13 : .34, .74, i % 8 ? .13 : .34, 0, 0xc4bfb2); }
+  }
+  function scChurch(g, M) {   // 로마노·비잔틴풍 흰 대성당(1875 ~ 1914): 세 아치 현관과 청동 기마상 둘, 길쭉한 달걀 꼴 큰 돔(83 m)과 작은 돔 넷, 뒤쪽의 종탑(84 m)
+    var i, k, a, dk = 0x23262b, br = 0x2f5a4c;
+    function ovo(x, y, z, rad, sy, l) { cyl(g, rad * 1.02, rad * 1.06, rad * .5, M.sc, x, y, z, 20); domeCap(g, rad, sy, M.sc, x, y + rad * .5, z); var t = y + rad * .5 + rad * sy; if (l) { cyl(g, l, l * 1.1, l * 2.6, M.sc, x, t - l * .4, z, 10); prRing(x, t - l * .2, z, l * 1.12, 8, l * .22, l * 2.2, 0xd6d2c6); domeCap(g, l * 1.15, 1.5, M.sc, x, t + l * 2.2, z); t += l * 2.2 + l * 1.7; } put('metal', x, t - .3, z, .22, 2.6, .22, 0, 0xd9d2bf); put('metal', x, t + 1.5, z, 1.2, .2, .2, 0, 0xd9d2bf); return t + 2.3; }
+    // 기단과 현관 계단(앞마당에서 4 m 오른다)
+    for (i = 0; i < 12; i++) put('box', 0, 0, 9.3 - i * .75 - .4, 34 - i * .3, 4 * (i + 1) / 12, .8, 0, 0xc9c4b7);
+    boxAt(g, 50, 4, 92, M.sc, 0, 0, -46).castShadow = true;
+    // 현관: 세 아치와 그 위 테라스, 양 끝 받침 위의 청동 기마상(성 루이 · 잔 다르크)
+    boxAt(g, 31, 15, 11, M.sc, 0, 4, -5.5); boxAt(g, 32.4, 1.2, 12.2, M.sc, 0, 19, -5.5); scBalu(-15.6, 15.6, 20.2, .2);
+    [-9.6, 0, 9.6].forEach(function (x) { put('box', x, 4, .06, 5.6, 8, .5, 0, dk); put('ball', x, 12, .1, 2.8, 2.8, .3, 0, dk); put('nglow', x, 4.1, -.6, 4.6, 7, .2, 0, 0xffd08a); [-3.4, 3.4].forEach(function (o) { put('box', x + o, 4, .5, .9, 8.6, .9, 0, 0xdedad0); }); });
+    [-13.4, 13.4].forEach(function (x) { put('box', x, 20.2, -2.5, 4.2, 3, 6.4, 0, 0xcfcabd); put('box', x, 23.2, -2.5, 1.5, 2.6, 4.6, 0, br); put('box', x, 25.4, -.3, 1, 1.6, 1.1, 0, br); put('box', x, 25.6, -3, 1.1, 2.6, 1.2, 0, br); put('ball', x, 28.7, -3, .55, .6, .55, 0, br); [[-.5, -.9], [.5, -.9], [-.5, -4.2], [.5, -4.2]].forEach(function (e) { put('box', x + e[0], 20.2 + 3, e[1], .36, 1.2, .36, 0, br); }); });
+    // 정면 벽: 가운데 벽감과 박공, 양옆 작은 탑
+    boxAt(g, 27, 26, 5, M.sc, 0, 19, -13.5); pediment(g, 27, 7, 5, M.sc, 0, 45, -16, 0); put('box', 0, 26, -10.96, 5, 9, .4, 0, dk); put('ball', 0, 35, -10.9, 2.5, 2.5, .25, 0, dk); put('box', 0, 26.4, -10.6, 1.6, 6.4, .8, 0, 0xe2dfd6);
+    [-8.4, 8.4].forEach(function (x) { put('box', x, 24, -10.96, 2.2, 7, .4, 0, dk); put('ball', x, 31, -10.9, 1.1, 1.1, .2, 0, dk); });
+    [-15.5, 15.5].forEach(function (x) { boxAt(g, 6.4, 30, 6.4, M.sc, x, 19, -13.5); cyl(g, 3, 3.2, 6, M.sc, x, 49, -13.5, 12); prRing(x, 49, -13.5, 3.2, 8, .5, 5.6, 0xdedad0); ovo(x, 55, -13.5, 3.1, 1.7, 0); });
+    // 몸체: 그리스 십자 꼴의 네모 덩이와 사방의 반원 창 줄, 모서리의 작은 돔 넷
+    boxAt(g, 46, 30, 50, M.sc, 0, 4, -42); boxAt(g, 47.4, 1.4, 51.4, M.sc, 0, 34, -42); boxAt(g, 58, 26, 22, M.sc, 0, 4, -42); boxAt(g, 22, 26, 62, M.sc, 0, 4, -42);
+    for (i = -3; i <= 3; i++) [-1, 1].forEach(function (sd) { put('box', sd * 23.06, 16, -42 + i * 6.4, .3, 9, 2.2, 0, dk); put('ball', sd * 23.1, 25, -42 + i * 6.4, .2, 1.1, 1.1, 0, dk); put('box', sd * 23.3, 4, -42 + i * 6.4 + 3.2, 1.2, 30, 1.2, 0, 0xdedad0); });
+    [[-16, -24], [16, -24], [-16, -60], [16, -60]].forEach(function (e) { cyl(g, 5, 5.3, 9, M.sc, e[0], 35, e[1], 16); prRing(e[0], 35.4, e[1], 5.3, 12, .6, 8, 0xdedad0); for (k = 0; k < 8; k++) { a = k / 8 * 6.2832 + .39; put('box', e[0] + Math.cos(a) * 5.05, 37, e[1] + Math.sin(a) * 5.05, .3, 5, 1.5, -a, dk); } ovo(e[0], 44, e[1], 5.1, 1.75, 1.1); });
+    // 큰 돔: 기둥을 두른 높은 고상부와 길쭉한 돔, 꼭대기 채광탑
+    cyl(g, 12.6, 13.4, 5, M.sc, 0, 35, -42, 28); cyl(g, 11, 11, 15, M.sc, 0, 40, -42, 28); prRing(0, 40, -42, 12, 24, .9, 13, 0xdedad0); for (k = 0; k < 24; k++) { a = (k + .5) / 24 * 6.2832; put('box', Math.cos(a) * 11.06, 42, -42 + Math.sin(a) * 11.06, .3, 9, 1.5, -a, dk); }
+    cyl(g, 12.8, 12.8, 1.4, M.sc, 0, 53, -42, 28); ovo(0, 54.4, -42, 11.2, 1.62, 2.1);
+    // 제단 쪽 반원 후진과 둘레 경당, 종탑
+    cyl(g, 17, 17, 26, M.sc, 0, 4, -70, 20); domeCap(g, 17, .5, M.sc, 0, 30, -70); for (k = 0; k < 7; k++) { a = Math.PI + (k + .5) / 7 * Math.PI; cyl(g, 4.6, 4.6, 14, M.sc, Math.cos(a) * 19, 4, -70 + Math.sin(a) * 19, 10); domeCap(g, 4.6, .7, M.sc, Math.cos(a) * 19, 18, -70 + Math.sin(a) * 19); }
+    boxAt(g, 11, 60, 11, M.sc, 0, 4, -95); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (e) { for (k = 0; k < 4; k++) put('box', e[0] * 5.56 + (e[0] ? 0 : (k - 1.5) * 2.2), 30 + (k % 2) * 0, -95 + e[1] * 5.56 + (e[1] ? 0 : (k - 1.5) * 2.2), e[0] ? .2 : .7, 18, e[1] ? .2 : .7, 0, dk); });
+    boxAt(g, 12.4, 1.2, 12.4, M.sc, 0, 64, -95); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (e) { put('box', e[0] * 4.6, 65.2, -95 + e[1] * 4.6, 1.6, 9, 1.6, 0, 0xdedad0); }); for (k = 0; k < 4; k++) { a = k * Math.PI / 2; put('box', Math.cos(a) * 4.6, 65.2, -95 + Math.sin(a) * 4.6, 1, 9, 1, 0, 0xdedad0); }
+    put('box', 0, 65.2, -95, 6.4, 8, 6.4, 0, dk); boxAt(g, 12, 1.2, 12, M.sc, 0, 74.2, -95); ovo(0, 75.4, -95, 5.4, 1.2, 0);
+    put('nglow', 0, 66.4, -95, 5, 5, 5, 0, 0xffd9a0);
+  }
+  function scCarousel(g, x, y, z) {   // 생피에르 광장의 2층 회전목마: 줄무늬 천막 지붕, 금빛 기둥과 말, 전구 줄
+    var r = rnd(7790), cm = new T.MeshStandardMaterial({ color: 0x9a2f2a, roughness: .7, emissive: 0xff7a40, emissiveIntensity: 0 }), um = new T.MeshStandardMaterial({ color: 0xd9c9a0, roughness: .8, emissive: 0xffc070, emissiveIntensity: 0 }), i, a, k;
+    lamps.push([cm, .35]); lamps.push([um, 1.1]);
+    cyl(g, 6.8, 6.8, .5, std(0x6a5a48, .8), x, y, z, 24); cyl(g, 6.2, 6.2, .22, um, x, y + 3.5, z, 24); cyl(g, 1.1, 1.3, 7, um, x, y + .5, z, 12); cyl(g, .4, 7.2, 2.3, cm, x, y + 7.2, z, 24); cyl(g, 7.2, 7.2, .7, um, x, y + 6.5, z, 24); put('ball', x, y + 9.9, z, .45, .6, .45, 0, 0xd2a63a);
+    for (i = 0; i < 24; i++) { a = i / 24 * 6.2832; put('box', x + Math.cos(a) * 7.22, y + 6.5, z + Math.sin(a) * 7.22, .12, .7, 1, -a, i % 2 ? 0xa02f2a : 0xe6dcc0); put('glow', x + Math.cos(a) * 7.3, y + 6.4, z + Math.sin(a) * 7.3, .16, .16, .16, 0, 0xffe2a0); put('glow', x + Math.cos(a) * 6.3, y + 3.4, z + Math.sin(a) * 6.3, .14, .14, .14, 0, 0xffe2a0); }
+    for (k = 0; k < 2; k++) for (i = 0; i < 12; i++) { a = (i + k * .5) / 12 * 6.2832; var rr = k ? 5.6 : 4.9, yy = y + (k ? 3.72 : .5); put('metal', x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr, .07, 2.9, .07, 0, 0xd2a63a); put('box', x + Math.cos(a) * rr, yy + .8 + (i % 2) * .35, z + Math.sin(a) * rr, 1.3, .5, .36, -a + Math.PI / 2, [0xf1ede2, 0x7a4a2c, 0x2a2a2e, 0xc9a23a][i % 4]); put('box', x + Math.cos(a) * rr - Math.sin(a) * .7, yy + 1.2 + (i % 2) * .35, z + Math.sin(a) * rr + Math.cos(a) * .7, .3, .55, .3, -a, [0xf1ede2, 0x7a4a2c, 0x2a2a2e, 0xc9a23a][i % 4]); }
+    for (i = 0; i < 12; i++) { a = i / 12 * 6.2832; put('box', x + Math.cos(a) * 1.25, y + 4.2, z + Math.sin(a) * 1.25, .1, 2, .9, -a, [0x2f5f8a, 0xc9a23a, 0x8a2f2a][i % 3]); }
+    put('nglow', x, y + .52, z, 11, .04, 11, 0, 0x6a4a2a);
+  }
+  function scSite(g, M) {
+    var r = rnd(7791), pv = smat('pave', 30, 12), st = 0xa8a397, i, k, x, z, y, m, a;
+    // 땅: 가운데 축의 높이 scF 를 따르는 한 장(공원 폭 ±110 m). 대성당 뒤쪽은 언덕 마루
+    hwGrid(g, hwSeq(-190, 190, 38), [-215, -200, -180, -165, -150, -100, 9, 32, 50, 50.01, 66, 66.01, 72, 110, 150, 190, 196, 247, 260, 275, 290, 304], function (x2, z2) { return scT(x2, z2) - .12; }, M.hill, 8);
+    scChurch(g, M); pv.color = new T.Color(0xb4ae9f);
+    // 앞마당(파르비)과 난간, 큰 계단(30단, 폭 40 m)과 양옆의 돌 단
+    boxAt(g, 150, .3, 23.4, pv, 0, -.1, 20.6).castShadow = false;
+    [-1, 1].forEach(function (sd) { boxAt(g, 52, 9.2, 18.2, M.sc, sd * 47, -9.1, 41); boxAt(g, 52, .3, 18.2, pv, sd * 47, 0, 41).castShadow = false; scBalu(sd * 21 + (sd > 0 ? 0 : -52), sd * 21 + (sd > 0 ? 52 : 0), .2, 49.8); scBalu(32, 50, .2, sd * 21.2, true); for (i = 0; i < 4; i++) scLamp(sd * (24 + i * 14), .2, 48.9); put('nglow', sd * 47, -8.6, 50.3, 50, .5, .2, 0, 0xffd9a0); });
+    for (i = 0; i < 30; i++) { put('box', 0, -9, 32 + (i + .5) * .6, 40, 9 - (i + 1) * .3 + .02, .62, 0, i % 2 ? st : 0x77726a); put('box', 0, -(i + 1) * .3 + .02, 32 + (i + 1) * .6 - .03, 40, .012, .05, 0, 0x5a564c); }
+    [-20.6, 20.6].forEach(function (x2) { scLamp(x2, .2, 32.6); });
+    // 전망 테라스와 난간, 가로등, 망원경. 그 아래 분수 벽(바다의 신들에게 바친 분수: 아치 셋과 물받이 못)
+    boxAt(g, 150, .3, 16, pv, 0, -9.12, 58).castShadow = false; boxAt(g, 96, 8.2, 3, M.sc, 0, -17.1, 67.4); [-48, 48].forEach(function (x2) { boxAt(g, 6, 9.6, 6, M.sc, x2, -17.1, 67); put('ball', x2, -7.5, 67, 1, 1, 1, 0, st); });
+    scBalu(-45, 45, -9, 65.7); for (i = -3; i <= 3; i++) if (i) scLamp(i * 13, -9, 64.9); [-30, 30].forEach(function (x2) { put('metal', x2, -9, 64.6, .12, 1.3, .12, 0, 0x3a3d40); put('metal', x2, -7.7, 64.6, .26, .26, .7, 0, 0x4a5a6a); });
+    [-22, 0, 22].forEach(function (x2) { put('box', x2, -17, 69, 9, 5, .4, 0, 0x2a2e33); put('ball', x2, -12, 69, 4.5, 2.6, .3, 0, 0x2a2e33); put('box', x2, -17, 69.3, 1.4, 3.6, 1, 0, 0x4f6a5c); put('nglow', x2, -16.8, 69.4, 8, .3, .3, 0, 0xbfe0ff); });
+    boxAt(g, 70, .8, 9, M.sc, 0, -17.2, 74); boxAt(g, 68, .2, 7.4, M.water, 0, -16.5, 74).castShadow = false;
+    // 테라스에서 공원으로 내려가는 양옆 계단, 잔디 비탈 세 단과 가운데 못, 양옆의 굽은 비탈길(자갈)과 돌계단, 산울타리
+    [-1, 1].forEach(function (sd) {
+      for (i = 0; i < 26; i++) put('box', sd * 58, -17.2, 66 + (i + .5) * .62, 12, 8.2 - (i + 1) * .31, .64, 0, st);
+      [[80, 116], [122, 152], [158, 186]].forEach(function (e, n) { m = quad(g, [sd * 4, scF(e[1]) + .12, e[1]], [sd * 30, scF(e[1]) + .12, e[1]], [sd * 30, scF(e[0]) + .12, e[0]], [sd * 4, scF(e[0]) + .12, e[0]], M.lawn, 5, 6); m.castShadow = false; for (z = e[0]; z < e[1]; z += 2) { put('leaf', sd * 31, scF(z) + .5, z, 1, .8, 1.3, 0, hsl(.3, .45, .04)); put('leaf', sd * 3.4, scF(z) + .5, z, .8, .7, 1.3, 0, hsl(.3, .45, .04)); } });
+      m = quad(g, [sd * 34, scF(190) + .14, 190], [sd * 42, scF(190) + .14, 190], [sd * 42, scF(78) + .14, 78], [sd * 34, scF(78) + .14, 78], M.gravel, 2, 20); m.castShadow = false;
+      for (z = 84; z < 190; z += 17) { scLamp(sd * 43.2, scF(z), z); if (z % 2 < 1) bench(sd * 43.4, scF(z + 6), z + 6, sd > 0 ? -Math.PI / 2 : Math.PI / 2); }
+      for (z = 78; z < 190; z += 1.2) put('box', sd * 33.4, scF(z) - .2, z, .3, .9, 1.24, 0, 0x3a4236);
+    });
+    for (i = 0; i < 2; i++) { m = boxAt(g, 60, .3, 5.4, M.gravel, 0, scF(119 + i * 36) - .1, 119 + i * 36); m.castShadow = false; }
+    m = quad(g, [-3.4, scF(190) + .14, 190], [3.4, scF(190) + .14, 190], [3.4, scF(78) + .14, 78], [-3.4, scF(78) + .14, 78], M.gravel, 1, 20); m.castShadow = false;
+    // 생피에르 광장: 철 울타리와 문기둥, 포장 바닥, 회전목마, 가로등과 긴 의자, 모리스 기둥
+    m = boxAt(g, 200, .3, 52, smat('pave', 40, 10), 0, -37.12, 217); m.castShadow = false; m.material.color = new T.Color(0xa8a294);
+    for (x = -60; x <= 60; x += 2) if (Math.abs(x) > 6) { put('metal', x, -36.6, 191.5, .1, 1.9, .1, 0, 0x1e2622); } [-1, 1].forEach(function (sd) { put('metal', sd * 33, -34.9, 191.5, 54, .1, .1, 0, 0x1e2622); put('box', sd * 6.4, -37, 191.5, 1.2, 3.4, 1.2, 0, st); put('glow', sd * 6.4, -33.4, 191.5, .5, .6, .5, 0, 0xffe2a8); });
+    scCarousel(g, -8, -37, 204);
+    [[-34, 200], [14, 204], [30, 200], [-30, 228], [-6, 240], [30, 230], [52, 210], [-54, 212]].forEach(function (e) { scLamp(e[0], -37, e[1]); });
+    [[14, 198, 0], [22, 198, 0], [-36, 216, 1.57], [40, 220, -1.57]].forEach(function (e) { bench(e[0], -37, e[1], e[2]); });
+    cyl(g, .75, .75, 3.4, std(0x1f3d2e, .6), 24, -37, 216, 12); domeCap(g, .95, .8, std(0x1f3d2e, .6), 24, -33.6, 216);
+    strip(g, [-110, -36.98, 248], [110, -36.98, 248], 9, .2, smat('road', 1, 1), 9); for (i = 0; i < 9; i++) car(-70 + i * 16 + r() * 5, -36.9, 245.4, 0, r);
+    // 서쪽의 푸니쿨라(36 m 를 오르는 두 줄 궤도와 유리 객차, 위·아래 역)와 그 옆 푸아티에 거리의 긴 계단
+    function fy(z2) { return -37 * Math.max(0, Math.min(1, (z2 - 40) / 156)); }
+    strip(g, [-82, fy(196) + .3, 196], [-82, fy(40) + .3, 40], 7, .5, std(0x77756e, .9), 4);
+    [-83.6, -80.4].forEach(function (x2) { strip(g, [x2, fy(196) + .7, 196], [x2, fy(40) + .7, 40], 1.5, .2, std(0x3a3d40, .5, .5), 0); });
+    for (z = 52; z < 190; z += 14) put('box', -82, scF(z) - .5, z, 5, fy(z) - scF(z) + .6, 1.6, 0, 0x8f8a80);
+    [[-83.6, 150], [-80.4, 84]].forEach(function (e) { y = fy(e[1]); put('box', e[0], y + 1.2, e[1], 2.4, 2.6, 7, 0, 0xd9dcdc); put('box', e[0], y + 2, e[1], 2.44, 1.2, 6.4, 0, 0x26323c); put('nglow', e[0], y + 2.1, e[1], 2.5, 1, 6, 0, 0xffe7b0); });
+    [[-82, 201, -37], [-82, 34, 0]].forEach(function (e) { boxAt(g, 10, 4.4, 10, M.gl[2], e[0], e[2], e[1]); put('box', e[0], e[2] + 4.4, e[1], 12, .3, 12, 0, 0xd9dcdc); put('nglow', e[0], e[2] + 4.2, e[1], 9, .1, 9, 0, 0xfff1d6); });
+    for (z = 40; z < 196; z += 1.1) put('box', -92, scF(z) - .5, z, 6, fy(z) - scF(z) + .5, 1.14, 0, 0xb9b4a7);
+    for (z = 44; z < 196; z += 16) scLamp(-88.4, fy(z), z);
+    // 대성당 옆과 뒤: 생피에르 성당, 물탱크 탑, 테르트르 광장 쪽 낮은 집
+    [[-70, -40, 26, 40, 14], [-96, -84, 30, 24, 15], [-66, -96, 22, 26, 13], [70, -50, 30, 30, 16], [92, -96, 34, 26, 15], [60, -110, 24, 22, 13], [-110, -30, 20, 28, 14], [108, -20, 22, 36, 15]].forEach(function (e, n) { PRL.wallS.push([e[0], -3, e[1], e[2], e[4] + 3, e[3], 0, [0xa3977e, 0xaaa088, 0x948a76][n % 3]]); PRL.roofS.push([e[0], e[4], e[1], e[2], 4, e[3], 0, 0x3c4650]); });
+    cyl(g, 7, 7, 22, M.sc, 52, 0, -84, 14); domeCap(g, 7, .5, M.lead, 52, 22, -84);
+  }
+  function scGarden(g, s, ox, oy, oz, sight) {   // 공원의 나무(주변): 양옆 숲 띠와 비탈길 가의 나무, 광장의 가로수. ox·oy·oz 는 제 좌표 → 구도 좌표로 옮기는 값. sight 가 있으면 그 시선을 막는 나무는 뺀다
+    var r = rnd(7792), ok = viewOpen(s, .5, 7), i, x, z, y, sz, sd, kinds = [null, null, 'maple', null, 'ginkgo', null];
+    for (i = 0; i < 420; i++) {
+      sd = r() < .5 ? -1 : 1; x = sd * (45 + r() * 64); z = 54 + r() * 134; sz = 3 + r() * 2.6; if (x < -76 && x > -98) continue; if (Math.abs(x) > 50 && Math.abs(x) < 66 && z < 86) continue; if (z < 72 && Math.abs(x) < 76) continue;
+      y = scT(x, z); if (!ok(x + ox, z + oz, y + oy + sz * 2.1)) continue; if (sight && !sight(x + ox, z + oz, y + oy + sz * 2.1, sz * .9)) continue;
+      vwTree(x + ox, y + oy - .2, z + oz, sz, r, kinds[i % 6]);
+    }
+    for (i = 0; i < 60; i++) { sd = i % 2 ? -1 : 1; x = sd * (112 + r() * 20); z = -130 + r() * 170; if (!ok(x + ox, z + oz, scT(x, z) + oy + 9)) continue; vwTree(x + ox, scT(x, z) + oy - .2, z + oz, 3.4 + r() * 2, r, null); }
+    for (i = 0; i < 16; i++) { x = -75 + i * 10; if (Math.abs(x + 8) < 13) continue; z = 232 + (i % 2) * 6; if (sight && !sight(x + ox, z + oz, -37 + oy + 9, 3.4)) continue; if (!ok(x + ox, z + oz, -37 + oy + 9)) continue; vwTree(x + ox, -37 + oy, z + oz, 3.6, r, null); }
+  }
+  function prWorld(g, o) {   // 파리 풍경 전체(제 좌표). o.near: 안마당까지 짓는 블록의 범위 · o.avoid: 블록을 비울 자리 · o.noTerrace: 타워 옥상을 짓지 않는다
+    o = o || {}; var M = prMats(), sub, n, m, i, h;
+    PRL = { wall: [], pal: [], roofB: [], roofW: [], gable: [], wallS: [], roofS: [] };
+    m = boxAt(g, 30000, 2, 30000, M.street, 0, -2.02, -2000); m.castShadow = false;
+    PRHL.forEach(function (hh, hi) { var nx = hi ? 18 : 120, nz = hi ? 18 : 84; hwGrid(g, hwSeq(hh[0] - hh[2], hh[0] + hh[2], nx), hwSeq(hh[1] - hh[3], hh[1] + hh[3], nz), function (x, z) { var y = prH(x, z); if (hi === 0 && Math.abs(x - PRSC[0]) < 176 && z > PRSC[1] - 200 && z < PRSC[1] + 290) y -= 40; return y > .3 ? y : -1.5; }, M.hill, 40); });
+    n = prFabric(g, M, o);
+    prAxes(g, M);
+    prMonuments(g, M);
+    prStation(g, M);
+    sub = guest(g, function (s) { prTower(s, M); }, 0, 0, 1.012); sub.position.y = prH(0, 0);
+    // 사크레쾨르: PRL.wallS · roofS 는 그 자리의 제 좌표 목록이라 따로 묶어 옮긴다
+    sub = guest(g, function (s) { scSite(s, M); gcInst(s, gcGeo('wall'), M.wall, PRL.wallS); gcInst(s, prGeo('mans'), M.roofB, PRL.roofS); }, PRSC[0], PRSC[1], 0); sub.position.y = SCH;
+    prFar(g, M);
+    gcInst(g, gcGeo('wall'), M.wall, PRL.wall); gcInst(g, gcGeo('wall'), M.pal, PRL.pal); gcInst(g, prGeo('mans'), M.roofB, PRL.roofB); gcInst(g, prGeo('wing'), M.roofW, PRL.roofW); gcInst(g, gcGeo('gable'), gcMats().roof, PRL.gable);
+    PRL = null;
+    return n;
+  }
+  // ---------- 몽파르나스 타워 전망대 (v-montparnasse): 59층 옥상 테라스의 서북서쪽 유리벽 틈에서 본 에펠탑 · 샹드마르스 · 앵발리드 · 라데팡스 ----------
+  // 풍경을 PRW 만큼 돌려 5월 말·7월 중순의 해넘이 방위(약 300도)가 '노을' 조명의 해와 맞게 했다(그래서 구도 좌표는 동서남북과 맞지 않는다: 구도 좌표 = hcTo(제 좌표 - PRV, PRW)).
+  var PRW = 1.199, PRV = [-6.47, -9.94];   // PRV: 카메라 자리(탑의 제 좌표 (5, -10.75) = 서북서쪽 유리벽에서 0.25 m 안쪽, 두 기둥 사이)
+  function buildVMontparnasse(g) {
+    var p = hcTo(PRV, PRW), sub = guest(g, function (s) { prWorld(s, { near: [[-700, -900, 1500], [0, 0, 900]] }); }, -p[0], -p[1], PRW); sub.position.y = -PRT;
+    return { h: 20, base: -4, core: 8, minSpan: 2400, wide: 2.2, ground: 0x4a4a48, groundY: -PRT - .3 };
+  }
+  function mpCity(g, s) { }   // 옥상 테라스라 주변에 따로 놓을 것이 없다(가로수·공원 나무는 모두 prWorld 안)
+  // ---------- 몽마르트르 사크레쾨르 계단 (v-sacrecoeur): 큰 계단 중턱에서 남쪽 파리 지붕 바다 / 생피에르 광장 회전목마 앞에서 올려다본 대성당 ----------
+  // opts.at 'church' 면 대성당 정면 한가운데(앞마당 바닥)가 원점(시선 확보 clearView 가 대성당을 가리는 나무를 지운다), 없으면 큰 계단 중턱의 카메라 자리(SCV)가 원점. 돌리지 않는다: '노을' 조명의 해가 실제의 서남서쪽에 온다.
+  var SCV = [3, -5.5, 43];   // 계단 위 카메라 발밑(제 좌표)
+  function buildVSacre(g, opts) {
+    var ch = opts && opts.at === 'church', ox = ch ? 0 : -SCV[0], oy = ch ? 0 : -SCV[1], oz = ch ? 0 : -SCV[2];
+    var sub = guest(g, function (s) { prWorld(s, { near: [[PRSC[0], PRSC[1] + 700, 1250]] }); }, -PRSC[0] + ox, -PRSC[1] + oz, 0); sub.position.y = -SCH + oy;
+    return ch ? { h: 84, base: 4, core: 22, minSpan: 2400, wide: 2.2, ground: 0x4a4a48, groundY: -SCH - .3 } : { h: 20, base: -4, core: 8, minSpan: 2400, wide: 2.2, ground: 0x4a4a48, groundY: -SCH + oy - .3 };
+  }
+  function scCity(g, s, ch) {
+    var K = ch ? [[0, 20, 0], [0, 80, -42], [-16, 50, -24], [16, 50, -24], [-15, -29, 208], [0, 6, 4]] : null;
+    scGarden(g, s, ch ? 0 : -SCV[0], ch ? 0 : -SCV[1], ch ? 0 : -SCV[2], K ? vwSight(s, K) : null);
+  }
+
   // ---------- 북서울꿈의숲 전망대 (v-dreamforest): 3층 전망홀 북서쪽 창에서 오패산 숲 너머 강북의 아파트 숲과 북한산(삼각산) ----------
   // 좌표: 전망대 탑의 축이 원점(y 0 = 3층 전망홀 바닥, 해발 약 139 m 로 봄), +x 가 동쪽, +z 가 남쪽. 언덕 꼭대기(탑 발치)가 y -46, 번동·미아동의 땅이 y -96.
   // 탑은 DFA 만큼 돌려 세워 한 유리면이 북서쪽(방위 312도, 백운대 쪽)을 똑바로 본다. 땅 높이는 dfT(x, z): 오패산 능선(DFR0)과 둥근 언덕 셋(DFH).
@@ -12401,6 +12965,19 @@
       { cam: [0, 1.15, 0], look: [-75.1, -14.51, 66], mm: 24, light: 'sunset', ground: { kind: 'water', y: -.3 }, water: { sea: true, size: 3, dist: 1.6 },
         say: '광치기 해변, 썰물에 드러난 암반(빌레) 위 — 모래밭에서 바다 쪽으로 20 m 쯤 걸어 들어간 자리. 삼각대를 허리 아래(0.9 m 쯤)로 낮추고 24mm 가로로 동북동쪽(방위 약 75도)을 9도쯤 숙이면, 화면 아래 3분의 2 는 일출봉 쪽으로 길게 뻗은 초록 이끼 바위의 등과 그 사이 골에 고인 물이고, 수평선 위 왼쪽 3분의 1 선에 성산일출봉이 놓여요. 일출봉은 오른쪽(바다 쪽)이 깎아지른 벼랑, 왼쪽(마을 쪽)이 느린 풀 비탈이고 꼭대기에는 들쭉날쭉한 바위 테두리가 왕관처럼 둘러 있어요. 이 화면은 해 뜰 녘이에요(노을 조명을 해돋이로 썼어요) — 해가 일출봉 오른쪽 바다에서 막 떠올라(화면 위쪽 가운데의 밝은 하늘) 봉우리와 바위가 어두운 실루엣이 되고, 골에 고인 물과 젖은 이끼에 붉은 하늘이 비쳐요. 봄·가을에는 해가 이렇게 봉우리 오른쪽 바다에서, 한여름에는 봉우리 뒤나 왼쪽에서 떠요. 바위의 골이 왼쪽 아래에서 일출봉 쪽으로 모이게 서면 이끼 줄이 이끄는 선이 돼요. 해 뜨기 20~30분 전 여명부터 자리를 잡고, ND 필터로 1~4초 노출하면 골을 드나드는 물이 비단처럼 풀려요. 조리개는 f/11~16 으로 조여 발밑 바위부터 봉우리까지 초점을 맞추고, 해가 올라오면 노출을 한두 스톱 낮춰 하늘 색을 지켜요. 16mm 로 넓히면 이끼밭이 더 커지고 봉우리는 작아지며, 70mm 이상으로 당기면 봉우리와 해만 크게 담겨요. 낮 버튼을 누르면 이끼의 초록빛과 검은 모래가 드러나요. 물때가 중요해요: 밀물에는 암반이 물에 잠기니 간조 시각 앞뒤 1~2시간에 맞추고, 이끼는 겨울 끝~봄에 가장 푸르러요. 이끼 바위는 아주 미끄러우니 장화나 접지 좋은 신을 신고, 바람이 세면 삼각대에 가방을 걸어요. 왼쪽으로 돌리면(둘러보기) 모래밭과 둔덕, 길 건너 유채밭(봄), 성산 마을이, 뒤로 돌면 섭지코지 쪽 해안이 보여요. 일출봉의 높이와 벼랑·비탈의 방향 말고 암반의 골과 등의 생김새, 물가 선, 해변과 둔덕·길·밭·마을·오름의 자리와 크기는 어림한 것이에요.',
         props: function (g, mg, s) { kcCity(g, s); } }
+    ],
+    'v-montparnasse': [
+      { cam: [0, 1.6, 0], look: [-958, -108.8, 287.6], mm: 35, light: 'day', ground: { kind: 'city', y: -232.3 },
+        say: '몽파르나스 타워 59층 옥상 테라스(지상 210 m)의 서북서쪽 유리 가림벽 앞 — 유리판 사이 틈에 렌즈를 대는 자리예요. 35mm 가로로 북서쪽(방위 약 322도)을 6도쯤 내려다보면, 왼쪽 삼분할 선에 에펠탑(330 m, 약 2.7 km)이 서고 그 발치에서 이쪽으로 샹드마르스의 잔디 마당과 두 줄 가로수, 네모 돔을 얹은 에콜 밀리테르가 한 줄로 이어져요. 탑 바로 뒤 지평선에는 라데팡스의 초고층 무리와 그랑드 아르슈가, 그 왼쪽에는 불로뉴 숲과 몽발레리앵 언덕이 놓여요. 화면 오른쪽 3분의 1 에는 앵발리드의 금빛 돔(107 m)과 센강까지 뻗은 잔디 마당, 그 뒤로 그랑 팔레의 유리 지붕이 보이고, 돔 뒤 멀리 개선문이 에투알 언덕 위에 작게 서요. 발아래로는 함석 망사르 지붕과 안마당이 뚫린 오스만식 블록이 가로수 큰길 사이를 빽빽하게 채워요. 지도 메모에는 앵발리드 돔을 「왼쪽 아래」에 두라고 되어 있지만, 실제로 이 자리에서는 돔이 에펠탑의 오른쪽에 와서 탑을 왼쪽 삼분할 선에, 돔을 오른쪽 아래에 두는 대각선 구도로 잡았어요. 지평선은 화면 위 3분의 1 에 맞추세요. 이 화면은 지붕 빛이 또렷한 낮이에요. 노을 버튼을 누르면 5월 말·7월 중순처럼 해가 에펠탑 왼쪽으로 지는 역광(탑과 지붕이 실루엣이 돼요), 밤 버튼을 누르면 금빛 조명과 정각의 반짝임이 켜진 에펠탑과 가로등 불빛이 깔린 야경이에요 — 해 지기 1시간 전에 올라가 셋을 모두 담으세요. 야경은 ISO 800~1600 · f/2.8~4 · 1/15~1/4초로 유리 틀이나 난간에 기대 찍고(삼각대는 제한될 수 있어요), 정각의 5분 반짝임은 1/60초보다 빠르게 끊어야 불빛이 점으로 살아요. 70~100mm 로 당기면 에펠탑과 라데팡스가 겹겹이 압축돼요. 둘러보기로 오른쪽을 돌리면 루브르·오페라와 몽마르트르 언덕의 사크레쾨르, 뒤로는 테라스가 보여요. ※ 전망대는 타워 리노베이션으로 2026년 3월 31일부터 문을 닫았어요(재개장은 빨라야 2030년). 다시 열리면 옥상 모습이 달라질 수 있어요.',
+        props: function (g, mg, s) { mpCity(g, s); } }
+    ],
+    'v-sacrecoeur': [
+      { cam: [0, 1.6, 0], look: [-104.5, -59.6, 994.5], mm: 35, light: 'sunset', ground: { kind: 'city', y: -86.8 },
+        say: '사크레쾨르 대성당 앞마당에서 내려가는 큰 돌계단의 중턱(대성당을 등지고 선 자리). 35mm 가로로 정남에서 조금 서쪽(방위 약 186도)을 3~4도 내려다보면, 화면 아래에는 계단의 디딤판과 전망 테라스의 돌 난간·가로등이 깔리고, 그 너머로 루이즈 미셸 공원의 나무와 생피에르 광장의 회전목마 지붕, 그리고 지평선까지 이어지는 파리의 함석 지붕과 굴뚝이 펼쳐져요. 지평선 오른쪽 삼분할 선 언저리에 몽파르나스 타워(210 m)의 검은 판이 홀로 솟고, 그 오른쪽 앞에는 오페라 가르니에의 초록 구리 지붕이, 가운데에서 왼쪽으로는 팡테옹의 돔과 노트르담, 퐁피두 센터가 지붕 사이에 낮게 놓여요. 지평선을 화면 가운데보다 조금 위에 두고 난간을 아래 3분의 1 선에 맞추면 계단 – 난간 – 지붕 – 하늘의 네 켜가 고르게 쌓여요. 실제로는 계단에 앉은 사람들이 전경이 되니, 사람이 적은 이른 아침이 아니면 사람들의 뒷모습을 실루엣으로 넣는 편이 자연스러워요(미리보기에는 사람을 넣지 않았어요). 이 화면은 해 질 녘이에요 — 겨울에는 해가 화면 오른쪽 밖(서남서)으로 져서 지붕이 옆빛을 받고, 해가 진 뒤 20~30분의 블루아워에는 가로등과 창 불빛이 켜져요(밤 버튼). 낮 버튼은 지붕의 푸른 잿빛이 또렷한 오후예요. 에펠탑은 이 계단에서는 오른쪽 나무에 가려 보이지 않아요 — 앞마당 서쪽 끝으로 가야 해요. 24mm 로 넓히면 왼쪽으로 벨빌 언덕까지, 70mm 로 당기면 몽파르나스 타워와 그 앞 지붕만 겹겹이 압축돼요. 가방은 앞으로 메세요(소매치기·팔찌 강매 주의).',
+        props: function (g, mg, s) { scCity(g, s, false); } },
+      { cam: [6, -35.5, 236], look: [-30, 26, 0], mm: 24, light: 'night', opts: { at: 'church' }, ground: { kind: 'city', y: -92.3 },
+        say: '계단 맨 아래 생피에르 광장, 회전목마에서 남동쪽으로 35 m 쯤 물러난 자리. 삼각대를 세우고 24mm 가로로 북쪽을 15도쯤 올려 보면, 화면 왼쪽 아래에는 줄무늬 천막 지붕에 전구를 두른 2층 회전목마가, 오른쪽 위에는 조명을 받아 하얗게 빛나는 사크레쾨르 대성당이 놓여 대각선으로 마주 봐요. 대성당은 세 아치 현관 위로 길쭉한 달걀 꼴 큰 돔(83 m)과 작은 돔들이 겹쳐 솟고, 그 아래로 분수 벽의 아치와 전망 테라스, 큰 계단, 산울타리가 두른 잔디 비탈과 가로등 줄이 층층이 내려와요. 해 진 뒤 20~30분의 블루아워에 ISO 100 · f/8 로 4~10초 노출하면 하늘의 남색과 대성당의 흰 돌, 회전목마의 주황 불빛이 함께 살고, 목마가 돌 때 2~4초로 잡으면 전구가 빛의 고리로 흘러요(멈춰 있을 때 한 장, 돌 때 한 장을 찍어 두세요). 수직선이 기울지 않게 카메라 수평을 맞추고, 대성당 돔 끝이 화면 위 3분의 1 선에 오도록 올려 봐요. 16mm 로 넓히면 회전목마 전체와 양옆 나무까지 들어오고, 세로로 돌리면 광장 바닥까지 길게 담겨요. 노을 버튼을 누르면 서쪽 빛을 받은 해 질 녘, 낮 버튼을 누르면 낮의 흰 대성당이에요. 왼쪽(서쪽)에는 36 m 를 오르는 푸니쿨라가 있어요. 밤에는 인파와 소매치기에 주의하세요.',
+        props: function (g, mg, s) { scCity(g, s, true); } }
     ],
     'assembly': [
       { cam: [0, 1.6, 318], look: [0, 30, 0], mm: 50, light: 'day', ground: { kind: 'grass' },
