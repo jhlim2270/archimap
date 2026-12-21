@@ -64,7 +64,7 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
 </style>
 <header><div class="wrap">
   <div class="brand">
-    <h1><small style="font:400 15px/1 'Archivo Black',var(--mono);letter-spacing:.02em;color:var(--ink)">archimap</small>건축 사진 지도<p>건축물과 야경 명소를 누르면 특징, 촬영 위치, 주간·야간 구도와 렌즈를 알려드려요.</p></h1>
+    <h1><small style="font:400 15px/1 'Archivo Black',var(--mono);letter-spacing:.02em;color:var(--ink)">archimap</small>건축 사진 지도<button type="button" class="hpb" id="hp-tog" aria-expanded="false" aria-controls="hp">사용법</button><p>건축물과 야경 명소를 누르면 특징, 촬영 위치, 주간·야간 구도와 렌즈를 알려드려요.</p></h1>
     <div class="stat" id="stat"></div>
   </div>
   <div class="ctrl">
@@ -80,6 +80,33 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
     </div>
   </div>
   <div class="chips scroll" id="regions" role="toolbar" aria-label="지역"></div>
+  <section class="hp" id="hp" aria-label="사용법" hidden>
+    <div class="hp-head"><div style="flex:1"><p>HOW TO USE</p><h2>사용법</h2></div><button type="button" class="vp-tog" id="hp-x" aria-label="사용법 접기">접기</button></div>
+    <div class="hp-body">
+      <div class="hp-s"><h3><i>01</i>지도 움직이기</h3>
+        <table class="hp-t"><tr><th></th><th>컴퓨터</th><th>휴대폰</th></tr>
+        <tr><td>옮기기</td><td>왼쪽 버튼으로 끌기</td><td>한 손가락으로 끌기</td></tr>
+        <tr><td>확대·축소</td><td>마우스 휠 · <b>+ −</b> 버튼</td><td>두 손가락 벌리기·오므리기</td></tr>
+        <tr><td>그곳 확대</td><td>빈 곳 두 번 클릭</td><td>빈 곳 두 번 탭</td></tr>
+        <tr><td>장소 열기</td><td>점 클릭</td><td>점 탭</td></tr></table>
+        <p>키보드: 지도를 한 번 누른 뒤 <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 이동, <kbd>+</kbd><kbd>−</kbd> 확대·축소. 왼쪽 위 <b>전국 · 서울 · 분당</b>, 위쪽 지역 칩으로 바로 날아가요.</p></div>
+      <div class="hp-s"><h3><i>02</i>장소 고르기 · 시점 바꾸기</h3>
+        <ul><li>점이나 아래 목록을 누르면 오른쪽(휴대폰은 아래)에 장소 카드가 열려요. 검색칸·종류 버튼·<b>저장 / 다녀옴 / 코스</b>로 좁혀 볼 수 있어요.</li>
+        <li><b>3D 모형으로 돌려 보기</b>: 끌어서 돌리고, 휠·핀치로 확대, 오른쪽 버튼(두 손가락)으로 옮겨요. <b>처음 시점</b>으로 되돌아가요.</li>
+        <li>촬영 위치마다 <b>이 구도 3D로 미리 보기</b>를 누르면 그 자리·그 렌즈로 본 화면이 떠요. <b>둘러보기</b>를 켜면 그 자리에서 고개를 돌려 볼 수 있고, <b>삼분할 선</b>을 켜고 끌 수 있어요.</li></ul></div>
+      <div class="hp-s"><h3><i>03</i>태양 시뮬레이션</h3>
+        <ol><li>3D 모형이나 구도 미리보기 아래 <b>실제 태양</b>을 눌러요.</li>
+        <li><b>날짜</b>·<b>시각</b> 막대를 끌면 그 장소의 위도·경도로 계산한 실제 해 방향과 그림자로 바뀌어요.</li>
+        <li><b>하지 · 춘추분 · 동지</b>로 계절을 빠르게 비교하고, <b>일출 · 저녁 골든아워 · 일몰</b>로 그 시각에 바로 맞춰요.</li>
+        <li>아래 안내에 그날의 일출·일몰·골든아워·블루아워와, 건물 정면(구도에서 보이는 면)에 해가 드는 시간이 나와요.</li></ol>
+        <p class="hp-n">장소 카드의 <b>빛과 시간</b>에서도 날짜·시각을 바꾸면 약도의 해 방향과 순광·역광이 바뀌어요. <b>낮·노을·밤</b> 버튼을 누르면 시뮬레이션이 꺼지고 분위기 조명으로 돌아가요.</p></div>
+      <div class="hp-s"><h3><i>04</i>지도 표시 · 건축물대장</h3>
+        <ul><li>지도 오른쪽 위 <b>지도 표시</b>에서 점 색을 <b>종류 · 건축 양식 · 준공 연대 · 건축가</b>로 바꿀 수 있어요. 지도 아래 범례도 함께 바뀌어요.</li>
+        <li>준공 연대는 국토교통부 <b>건축물대장의 사용승인 연도</b>를 쓰고, 대장이 없는 곳(궁궐·사찰 등)은 자료의 연도를 써요.</li>
+        <li>건축물 카드의 <b>건축물대장</b> 칸에 사용승인 연도, 지상·지하 층수, 높이, 주용도, 연면적이 자동으로 나와요. 건축가는 대장에 없어 자료 값을 보여줘요.</li>
+        <li>패널이 지도를 가리면 <b>접기</b>를 누르세요.</li></ul></div>
+    </div>
+  </section>
 </div></header>
 
 <style>
@@ -100,6 +127,32 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
 .ztools #lock.on{background:var(--v);border-color:var(--v);color:#fff;box-shadow:3px 3px 0 var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:3px 12px;padding:8px 12px;border-top:2px solid var(--ink);background:var(--card);font-size:12px}
 .legend span{display:flex;gap:5px;align-items:center}
+.legend .sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px var(--ink)}.legend small{font:500 10.5px var(--mono);color:var(--mut)}
+.lp{position:absolute;right:60px;top:10px;z-index:3;width:206px;max-width:calc(100% - 200px);max-height:calc(100% - 64px);overflow:auto;background:var(--card);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 11px;font-size:13px}
+@media(max-width:600px){.lp{top:60px;right:auto;left:10px;max-width:calc(100% - 72px)}}
+.lp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.lp h2{margin:0;font-size:14.5px;font-weight:900;letter-spacing:-.02em}
+.vp-tog{flex:none;border:1.5px solid var(--ink);background:var(--card);padding:3px 9px;font-size:12px;font-weight:700;min-height:30px;cursor:pointer}.vp-tog:hover{background:var(--soft)}
+.lp-body{display:flex;flex-direction:column;gap:1px;margin-top:7px;border-top:1.5px solid var(--ink);padding-top:3px}.lp.closed .lp-body{display:none}
+.lp-g{margin:7px 0 1px;font:700 10.5px var(--mono);letter-spacing:.08em;color:var(--mut)}
+.lp-body button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:3px 0;min-height:30px;font-size:13px;cursor:pointer}
+.lp-body button::before{content:"";flex:none;width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;background:var(--card)}
+.lp-body button[aria-pressed=true]{font-weight:700}.lp-body button[aria-pressed=true]::before{background:var(--ink);box-shadow:inset 0 0 0 2.5px var(--card)}
+.lp-body small{color:var(--mut);font-size:11px}.lp-n{margin:6px 0 0;font-size:11.5px;color:var(--mut);line-height:1.45}
+.hpb{vertical-align:middle;margin-left:10px;border:2px solid var(--ink);background:var(--card);font:700 13px 'Noto Sans KR',sans-serif;letter-spacing:0;padding:4px 11px;min-height:34px;position:relative;top:-4px}
+.hpb[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.hp{border:2px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);margin:0 0 14px;padding:12px 16px 14px;font-size:14px;line-height:1.6}
+.hp[hidden]{display:none}
+.hp-head{display:flex;align-items:flex-end;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:9px}
+.hp-head p{margin:0 0 2px;font:700 10.5px var(--mono);letter-spacing:.08em;color:var(--mut)}.hp h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.03em;flex:1}
+.hp-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 22px}
+.hp-s{padding:11px 0;border-bottom:1px solid var(--line)}
+.hp h3{margin:0 0 7px;font-size:14.5px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
+.hp h3 i{font:700 10.5px var(--mono);font-style:normal;border:1.5px solid var(--ink);padding:0 5px;letter-spacing:.04em}
+.hp ul,.hp ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}.hp p{margin:7px 0 0}.hp b{font-weight:700}
+.hp kbd{font:700 11px var(--mono);border:1.5px solid var(--ink);border-bottom-width:3px;padding:0 5px;margin:0 2px;background:var(--card)}
+.hp-t{width:100%;border-collapse:collapse;font-size:12.5px}.hp-t th{font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--mut);text-align:left;padding:0 6px 4px;border-bottom:1.5px solid var(--ink)}
+.hp-t td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.hp-t td:first-child{font-weight:700;white-space:nowrap;padding-left:0}
+.hp-n{font-size:12px;color:var(--mut)}
 #panel{background:var(--bg);max-height:min(64vh,640px);overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:900px){#panel{max-height:none;overflow:visible;overscroll-behavior:auto}}
 #map.locked,#map.locked *{touch-action:pan-y!important}#map.free,#map.free *{touch-action:none!important}
@@ -109,8 +162,19 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
     <div id="map" role="application" aria-label="지도"></div>
     <div id="mapmsg">지도를 불러오지 못했어요. 아래 목록에서 장소를 골라 주세요.</div>
     <div class="mtools"><button type="button" id="goWorld">전국</button><button type="button" id="goSeoul">서울</button><button type="button" id="goBundang">분당</button></div>
+    <section class="lp" id="lp" aria-label="지도 표시">
+      <div class="lp-head"><h2>지도 표시</h2><button type="button" class="vp-tog" id="lp-tog" aria-expanded="true" aria-controls="lp-body">접기</button></div>
+      <div class="lp-body" id="lp-body" role="group" aria-label="장소 색 구분">
+        <p class="lp-g">장소 색 구분</p>
+        <button type="button" data-cm="type" aria-pressed="true">종류 <small>건축물·야경·양식 모양</small></button>
+        <button type="button" data-cm="style" aria-pressed="false">건축 양식</button>
+        <button type="button" data-cm="year" aria-pressed="false">준공 연대 <small>대장 연도 기준</small></button>
+        <button type="button" data-cm="arch" aria-pressed="false">건축가별</button>
+        <p class="lp-n" id="lp-n">색은 지도 아래 범례에 나와요.</p>
+      </div>
+    </section>
     <div class="ztools"><button type="button" id="zin" aria-label="확대">+</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="lock" class="hide"></button></div>
-    <div class="legend"><span><i class="dot b"></i>건축물</span><span><i class="dot v"></i>야경·전경</span><span><i class="dot r"></i><b class="sty r">Brutalism</b></span><span><i class="dot m"></i><b class="sty m">Modernism</b></span><span><i class="dot n"></i><b class="sty n">Minimalism</b></span></div>
+    <div class="legend" id="legend"><span><i class="dot b"></i>건축물</span><span><i class="dot v"></i>야경·전경</span><span><i class="dot r"></i><b class="sty r">Brutalism</b></span><span><i class="dot m"></i><b class="sty m">Modernism</b></span><span><i class="dot n"></i><b class="sty n">Minimalism</b></span></div>
   </div>
   <aside id="panel" aria-live="polite"></aside>
 </div>
@@ -994,6 +1058,65 @@ function dark() { const t = document.documentElement.dataset.theme; return t ? t
 const KC = Math.cos(37 * Math.PI / 180);
 const MT = [{ t: 'b', sym: 'circle', size: 6.5, color: '#e4572e' }, { t: 'v', sym: 'diamond', size: 8, color: '#2f6bff' }, { t: 'r', sym: 'triangle', size: 8, color: '#5f5f5b', colorD: '#b5b4ae' }, { t: 'm', sym: 'rect', size: 7, color: '#7a4fd6' }, { t: 'n', sym: 'circle', size: 7.5, color: '#141414', colorD: '#efede8', hollow: true }];
 const MTY = {}; MT.forEach(x => MTY[x.t] = x);
+// ---------- 장소 색 구분 (지도 표시 패널): 종류 · 건축 양식 · 준공 연대 · 건축가 ----------
+let CM = 'type';
+try { CM = localStorage.getItem('am-cm') || 'type'; } catch (_) {}
+const PAL = ['#e4572e', '#2f6bff', '#14a35a', '#7a4fd6', '#d49a00', '#0e9aa7', '#c2185b', '#8d5a3b', '#ff8f00', '#3949ab'], GRY = '#8f8d86', UNK = '#c9c6bc';
+const STY = [['전통 건축', '#8d5a3b', /조선|궁|성문|성곽|사당|사찰|신라|고려|한옥|전통|불교|석조|궁원/], ['재생·리노베이션', '#0e9aa7', /재생|리노베이션|리모델링|고친|컨테이너|산업유산/],
+  ['근대 양식', '#c2185b', /고딕|르네상스|비잔틴|로마네스크|신고전|절충|근대|서양식|붉은 벽돌 성당/], ['브루탈리즘', '#5f5f5b', /브루탈/], ['미니멀리즘', '#141414', /미니멀/],
+  ['모더니즘', '#7a4fd6', /모더니즘|국제주의|모던/], ['현대·하이테크', '#2f6bff', /./]];
+function styleCat(b) {
+  if (b.t === 'v') return ['야경·전경', '#9bb7ff'];
+  if (b.t === 'r') return ['브루탈리즘', '#5f5f5b']; if (b.t === 'n') return ['미니멀리즘', '#141414']; if (b.t === 'm' && !/재생|리노베이션|리모델링/.test(b.s)) return ['모더니즘', '#7a4fd6'];
+  const x = STY.find(c => c[2].test(String(b.s || ''))); return [x[0], x[1]];
+}
+let BLDY = {}; try { BLDY = JSON.parse(localStorage.getItem('am-bldy') || '{}') || {}; } catch (_) {}
+function yearOf(b) {
+  const r = (window.BLDREG || {})[b.id]; if (r && r.year) return [r.year, 1]; if (BLDY[b.id]) return [BLDY[b.id], 1];
+  const y = String(b.y || ''), m = y.match(/\d{3,4}/), c = y.match(/(\d{1,2})세기/);
+  if (m) return [+m[0], 0]; if (c) return [(+c[1] - 1) * 100 + 50, 0]; if (/조선/.test(y)) return [1600, 0]; return [null, 0];
+}
+const YR = [['1900년 이전', '#8d5a3b', 1900], ['1900–1945', '#c2185b', 1946], ['1946–1969', '#d49a00', 1970], ['1970–1989', '#14a35a', 1990], ['1990–2009', '#2f6bff', 2010], ['2010년 이후', '#7a4fd6', 9999]];
+function yearCat(b) { if (b.t === 'v') return ['야경·전경', '#9bb7ff']; const y = yearOf(b)[0]; if (y == null) return ['연도 미상', UNK]; const c = YR.find(r => y < r[2]); return [c[0], c[1]]; }
+const archName = a => { let x = String(a || '').replace(/\(.*?\)/g, '').split(/[·,\/]| 외| 등/)[0].trim(); return /^(—|조선|신라|고려|태종|정도전|피란민|풍산|김대성|일본인)/.test(x) || !x ? '' : x; };
+let ARCHC = null;
+function archCat(b) {
+  if (b.t === 'v') return ['야경·전경', '#9bb7ff'];
+  if (!ARCHC) { const n = {}; D.forEach(x => { const a = x.t !== 'v' && archName(x.a); if (a) n[a] = (n[a] || 0) + 1; }); ARCHC = {}; Object.entries(n).filter(e => e[1] >= 2).sort((p, q) => q[1] - p[1]).slice(0, PAL.length).forEach((e, i) => ARCHC[e[0]] = PAL[i]); }
+  const a = archName(b.a); if (!a) return ['미상·전통 건축', UNK]; return ARCHC[a] ? [a, ARCHC[a]] : ['그 밖의 건축가', GRY];
+}
+function catOf(b) { return CM === 'style' ? styleCat(b) : CM === 'year' ? yearCat(b) : CM === 'arch' ? archCat(b) : null; }
+function ptCol(b, m, dk) { const c = catOf(b); if (!c) return [dk && m.colorD ? m.colorD : m.color, !!m.hollow]; return [dk && c[1] === '#141414' ? '#efede8' : c[1], false]; }
+const LEG0 = document.getElementById('legend') ? document.getElementById('legend').innerHTML : '';
+function drawLegend() {
+  const el = document.getElementById('legend'); if (!el) return;
+  if (CM === 'type') { el.innerHTML = LEG0; return; }
+  const cnt = new Map(); D.forEach(b => { const c = catOf(b); const k = c[0]; if (!cnt.has(k)) cnt.set(k, [c[1], 0]); cnt.get(k)[1]++; });
+  const order = CM === 'year' ? YR.map(r => r[0]).concat(['연도 미상', '야경·전경']) : CM === 'style' ? STY.map(r => r[0]).concat(['야경·전경']) : [...cnt.keys()].sort((p, q) => (/미상|그 밖|야경/.test(p) ? 1 : 0) - (/미상|그 밖|야경/.test(q) ? 1 : 0) || cnt.get(q)[1] - cnt.get(p)[1]);
+  el.innerHTML = order.filter(k => cnt.has(k)).map(k => `<span><i class="sw" style="background:${cnt.get(k)[0]}"></i>${esc(k)}<small>${cnt.get(k)[1]}</small></span>`).join('');
+}
+let yFetch = false;
+async function fetchYears() {   // 준공 연대: 대장 연도를 아직 모르는 건축물을 몇 개씩 차례로 받아 둔다(이 사이트에서만, 결과는 이 기기에 30일 보관)
+  if (yFetch || typeof bldOn !== 'function' || !bldHost()) return; yFetch = true;
+  const todo = D.filter(b => bldOn(b) && !BLDY[b.id]);
+  const one = async b => { try { const r = await fetch(BLD_URL + 'bld?' + (BLD_PNU[b.id] ? 'pnu=' + BLD_PNU[b.id] : 'lat=' + b.lat + '&lng=' + b.lng)); const j = await r.json(); if (!r.ok || j.error) return false;
+    try { localStorage.setItem('am-bld:' + b.id, JSON.stringify({ t: Date.now(), j })); } catch (_) {} const s = bldSum(j); if (s && s.year) { BLDY[b.id] = s.year; window.BLDREG[b.id] = s; } return true; } catch (_) { return false; } };
+  for (let i = 0; i < todo.length; i += 4) { const ok = await Promise.all(todo.slice(i, i + 4).map(one)); if (!ok.some(Boolean)) break;
+    try { localStorage.setItem('am-bldy', JSON.stringify(BLDY)); } catch (_) {} if (CM === 'year') { drawLegend(); MV.vis = null; redraw(); } }
+}
+window.onBldYear = () => { const r = window.BLDREG; Object.keys(r).forEach(k => { if (r[k].year) BLDY[k] = r[k].year; }); if (CM === 'year') { drawLegend(); redraw(); } };
+function setCM(m) {
+  CM = m; try { localStorage.setItem('am-cm', m); } catch (_) {}
+  document.querySelectorAll('#lp-body [data-cm]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cm === m)));
+  const n = document.getElementById('lp-n'); if (n) n.textContent = m === 'year' ? '건축물대장 사용승인 연도로 칠해요. 대장이 없는 곳은 자료의 연도를 써요.' : m === 'arch' ? '두 곳 이상 설계한 건축가에게 색을 줘요. 나머지는 회색이에요.' : m === 'style' ? '자료의 양식 이름으로 묶었어요.' : '색은 지도 아래 범례에 나와요.';
+  drawLegend(); redraw(); if (m === 'year') fetchYears();
+}
+document.getElementById('lp-body').addEventListener('click', e => { const t = e.target.closest('[data-cm]'); if (t) setCM(t.dataset.cm); });
+document.getElementById('lp-tog').addEventListener('click', () => { const lp = document.getElementById('lp'), c = lp.classList.toggle('closed'); const t = document.getElementById('lp-tog'); t.textContent = c ? '펼치기' : '접기'; t.setAttribute('aria-expanded', String(!c)); try { localStorage.setItem('am-lp', c ? '0' : '1'); } catch (_) {} });
+(() => { let o = null; try { o = localStorage.getItem('am-lp'); } catch (_) {} if (o === '0' || (o == null && window.innerWidth < 600)) document.getElementById('lp-tog').click(); })();
+const hpSet = on => { const h = document.getElementById('hp'), t = document.getElementById('hp-tog'); h.hidden = !on; t.setAttribute('aria-expanded', String(on)); if (on) h.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+document.getElementById('hp-tog').addEventListener('click', () => hpSet(document.getElementById('hp').hidden));
+document.getElementById('hp-x').addEventListener('click', () => { hpSet(false); document.getElementById('hp-tog').focus(); });
 const HOME = [[127.6, 36.4], 20];
 const focusZ = b => b.r === '한국' && !['mmcagc','mimesis','b39','kimchungup','sizahall','bonte','bangju','yumin'].includes(b.id) ? 40 : 170;
 const outerRings = g => !g ? [] : g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : [];
@@ -1194,16 +1317,16 @@ function paint() {
     if (selB && b.id === selB.id) return;
     shape(ctx, m.sym, q[0], q[1], r + 1.3); ctx.fillStyle = C.land; ctx.fill();
     shape(ctx, m.sym, q[0], q[1], r);
-    const col = dk && m.colorD ? m.colorD : m.color;
-    if (m.hollow) { ctx.fillStyle = C.land; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } });
+    const cc = ptCol(b, m, dk), col = cc[0];
+    if (cc[1]) { ctx.fillStyle = C.land; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } });
   rt.forEach((b, i) => { const q = mP([b.lng, b.lat]); ctx.beginPath(); ctx.arc(q[0], q[1], 8, 0, 7); ctx.fillStyle = C.acc; ctx.fill();
     ctx.font = "700 9.5px 'JetBrains Mono', monospace"; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), q[0], q[1] + .5); });
   // 고른 장소: 십자 기준선 + 과녁 + 이름표
-  if (selB) { const q = mP([selB.lng, selB.lat]), m = MTY[selB.t] || MT[0], col = dk && m.colorD ? m.colorD : m.color;
+  if (selB) { const q = mP([selB.lng, selB.lat]), m = MTY[selB.t] || MT[0], cc = ptCol(selB, m, dk), col = cc[0];
     ctx.strokeStyle = C.acc; ctx.lineWidth = .6; ctx.globalAlpha = .8; ctx.beginPath(); ctx.moveTo(0, q[1]); ctx.lineTo(W, q[1]); ctx.moveTo(q[0], 0); ctx.lineTo(q[0], H); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.beginPath(); ctx.arc(q[0], q[1], 13, 0, 7); ctx.fillStyle = C.land; ctx.globalAlpha = .7; ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.stroke();
     shape(ctx, m.sym, q[0], q[1], m.size * .5 * 1.5 + 1.5); ctx.fillStyle = C.land; ctx.fill();
-    shape(ctx, m.sym, q[0], q[1], m.size * .5 * 1.5); if (m.hollow) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
+    shape(ctx, m.sym, q[0], q[1], m.size * .5 * 1.5); if (cc[1]) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
     if (q[0] > -20 && q[0] < W + 20 && q[1] > -20 && q[1] < H + 20) tag(ctx, C, selB.n, q[0], q[1], { gap: 18, fs: 12.5 }); }
   if (MV.hover && (!selB || MV.hover.id !== selB.id)) { const q = mP([MV.hover.lng, MV.hover.lat]); ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 7); ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke(); tag(ctx, C, MV.hover.n, q[0], q[1], { gap: 13, fs: 11.5 }); }
   // 축척, 좌표
@@ -1563,7 +1686,7 @@ window.addEventListener('hashchange', () => select(location.hash.slice(1), true)
 })();
 try { mode = +(localStorage.getItem('am-mode') || 0) || 0; } catch (_) {}
 window.__ev = code => eval(code);
-stat(); drawChips(); initMap(); drawMine(); drawCourse(); drawList();
+stat(); drawChips(); initMap(); drawMine(); drawCourse(); drawList(); if (CM !== 'type') setCM(CM);
 const h = location.hash.slice(1);
 if (D.some(b => b.id === h)) select(h, true); else render(null);
 }
