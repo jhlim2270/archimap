@@ -1121,7 +1121,14 @@
     '.m3d.free .m3d-frame.grid i{display:none}' +
     '.m3d-frame::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.26) 100%)}' +
     '.m3dshot{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 2px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 12px;min-height:44px;font-size:14px;font-weight:700;text-align:start}' +
-    '.m3dshot small{font:500 11px var(--mono);opacity:.75}';
+    '.m3dshot small{font:500 11px var(--mono);opacity:.75}' +
+    '.m3d-sun{background:#111;padding:2px 12px 6px;font-size:12px;line-height:1.45;color:#e8e4d8;max-height:34vh;overflow:auto}' +
+    '.m3d-sun .row{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;align-items:center}' +
+    '.m3d-sun label{display:flex;align-items:center;gap:8px;flex:1 1 260px;max-width:430px;font-weight:700;white-space:nowrap}' +
+    '.m3d-sun label b{font:600 12px var(--mono);color:#ffd08a;min-width:7.5em}' +
+    '.m3d-sun input[type=range]{flex:1 1 auto;min-width:0;accent-color:#ffb347;height:26px;margin:0}' +
+    '.m3d-sun .btns{margin-top:2px;gap:4px}.m3d .m3d-sun .btns button{min-height:30px;padding:2px 8px;font-size:12px}' +
+    '.m3d-sun p{margin:4px auto 0;max-width:780px;text-align:center}.m3d-sun p b{color:#ffd08a}.m3d-sun p small{color:#a9a597}';
   document.head.appendChild(css);
 
   var box = document.createElement('div');
@@ -1134,8 +1141,15 @@
     '<div class="m3d-stage" id="m3dStage"><div class="m3d-msg" id="m3dMsg"></div></div>' +
     '<div class="m3d-ctl"><div class="grp" role="group" aria-label="조명">' +
     '<button type="button" data-light="day" aria-pressed="true">낮</button><button type="button" data-light="sunset" aria-pressed="false">노을</button><button type="button" data-light="night" aria-pressed="false">밤</button></div>' +
+    '<button type="button" id="m3dSun" aria-pressed="false">실제 태양</button>' +
     '<button type="button" id="m3dSpin" class="orb" aria-pressed="true">자동 회전</button><button type="button" id="m3dHome" class="orb">처음 시점</button>' +
     '<button type="button" id="m3dGrid" class="sht" aria-pressed="true">삼분할 선</button><button type="button" id="m3dFree" class="sht" aria-pressed="false">둘러보기</button></div>' +
+    '<div class="m3d-sun" id="m3dSunBox" hidden>' +
+    '<div class="row"><label>날짜 <b id="m3dSunD"></b><input type="range" id="m3dSunDay" min="0" max="364" step="1" aria-label="날짜"></label>' +
+    '<label>시각 <b id="m3dSunT"></b><input type="range" id="m3dSunMin" min="0" max="1435" step="5" aria-label="시각"></label></div>' +
+    '<div class="row btns"><button type="button" data-sunq="now">지금</button><button type="button" data-sunq="0621">하지</button><button type="button" data-sunq="0320">춘추분</button><button type="button" data-sunq="1222">동지</button>' +
+    '<button type="button" data-sunq="rise">일출</button><button type="button" data-sunq="gold">저녁 골든아워</button><button type="button" data-sunq="set">일몰</button></div>' +
+    '<p id="m3dSunInfo"></p></div>' +
     '<p class="m3d-note" id="m3dNote"></p>';
   document.body.appendChild(box);
   var stage = box.querySelector('#m3dStage'), msg = box.querySelector('#m3dMsg'), title = box.querySelector('#m3dTitle'), note = box.querySelector('#m3dNote');
@@ -1143,6 +1157,7 @@
 
   var T = null, renderer, scene, camera, controls, sun, hemi, current = null, raf = 0, home = null, light = 'day', loading = null, lastFocus = null;
   var glow = [];   // materials whose windows light up at night
+  var sunOn = false, sunOv = null, sunK = 1, sunId = null, sunMs = Date.now();   // 실제 태양 위치 시뮬레이션(sunSim 아래)
   var lamps = [];  // floodlit surfaces: [material, night strength]
   var shot = null, free = false;
 
@@ -14957,10 +14972,12 @@
     var t = new T.CubeTexture([side(), side(), flat(top), flat(mirror ? top : gnd), side(), side()]); t.encoding = T.sRGBEncoding; t.needsUpdate = true; return t;
   }
   function skyTex(name) {   // one wide painted sky per light: gradient, sun or moon, clouds or stars; lower half mirrors it for water
-    if (skyTexes[name]) return skyTexes[name];
+    var key = name + (sunOv ? ':' + sunOv.map(function (v) { return Math.round(v * 20); }).join(',') : '');
+    if (skyTexes[key]) return skyTexes[key];
+    if (sunOv) { var ks = Object.keys(skyTexes).filter(function (k) { return k.indexOf(':') > 0; }); if (ks.length > 10) ks.forEach(function (k) { skyTexes[k].dispose(); delete skyTexes[k]; }); }
     var p = PRESETS[name], c = document.createElement('canvas'); c.width = 2048; c.height = 1024; var g = c.getContext('2d'), r = rnd(name.length * 97);
     var gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, p.top); gr.addColorStop(.55, p.mid || p.top); gr.addColorStop(1, p.hor); g.fillStyle = gr; g.fillRect(0, 0, 2048, 512);
-    var d = p.dir, len = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), u = (Math.atan2(d[2], -d[0]) / (Math.PI * 2) + 1) % 1, sx = u * 2048, sy = (.5 - Math.asin(d[1] / len) / Math.PI) * 1024;
+    var d = sunOv || p.dir, len = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), u = (Math.atan2(d[2], -d[0]) / (Math.PI * 2) + 1) % 1, sx = u * 2048, sy = (.5 - Math.asin(d[1] / len) / Math.PI) * 1024;
     function glowAt(x, rad, c0, c1) { var rg = g.createRadialGradient(x, sy, 0, x, sy, rad); rg.addColorStop(0, c0); rg.addColorStop(1, c1); g.fillStyle = rg; g.fillRect(x - rad, sy - rad, rad * 2, rad * 2); }
     [sx - 2048, sx, sx + 2048].forEach(function (x) {
       if (name === 'night') { glowAt(x, 90, 'rgba(190,205,255,.35)', 'rgba(190,205,255,0)'); g.fillStyle = '#eef1ff'; g.beginPath(); g.arc(x, sy, 9, 0, 6.3); g.fill(); }
@@ -14980,8 +14997,104 @@
     var hz = g.createLinearGradient(0, 430, 0, 512); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, name === 'night' ? 'rgba(60,70,110,.35)' : name === 'sunset' ? 'rgba(255,190,130,.4)' : 'rgba(235,242,248,.55)'); g.fillStyle = hz; g.fillRect(0, 430, 2048, 82);
     g.save(); g.translate(0, 1024); g.scale(1, -1); g.drawImage(c, 0, 0, 2048, 512, 0, 0, 2048, 512); g.restore();
     g.fillStyle = 'rgba(8,24,34,.3)'; g.fillRect(0, 512, 2048, 512);
-    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return (skyTexes[name] = t);
+    var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return (skyTexes[key] = t);
   }
+
+  // ---------- 실제 태양 위치 시뮬레이션 ----------
+  // 그 장소의 위도·경도와 고른 날짜·시각(그 장소의 시간대)으로 해의 방위각·고도를 계산해 햇빛 방향과 그림자를 그린다.
+  // 모형 좌표의 북쪽: 기본은 -z(+x 가 동쪽). 풍경을 돌려 지은 장소만 SUNN(북쪽이 -z 에서 +x 쪽으로 몇 도 돌아가 있는지)에 적는다.
+  // 정면 안내: 구도는 그 구도의 카메라가 보는 면, 돌려보기는 첫 구도의 카메라가 보는 면을 '정면'으로 보고 해가 드는 시간대를 센다.
+  var SUNN = { 'v-montparnasse': -68.7, 'v-achasan': 113.3, 'v-yongma': -13.7, 'v-namhansan': -60.7, 'v-seoulsky': 31, 'v-seokchon': 31, yongkungsa: 180, gyesan: 270, jeondong: 270, 'v-seongsan': 153.3 };
+  var RAD = Math.PI / 180;
+  function sunPos(ms, lat, lng) {   // NOAA 간이식: [방위각(북=0, 시계 방향), 고도] (도)
+    var d = ms / 864e5 + 2440587.5 - 2451545, g = (357.529 + .98560028 * d) * RAD, q = 280.459 + .98564736 * d, L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * RAD, e = (23.439 - 3.6e-7 * d) * RAD;
+    var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    var H = (gmst * 15 + lng) * RAD - ra, la = lat * RAD, alt = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H));
+    var az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(H)) / RAD;
+    return [(az + 360) % 360, alt / RAD];
+  }
+  function sunPlace() { var D = window.DATA || [], i; for (i = 0; i < D.length; i++) if (D[i].id === sunId) return D[i]; return null; }
+  function tzOff(tz, ms) {   // 그 시간대의 UTC 와의 차(ms)
+    try {
+      var f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
+      f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = +p.value; });
+      return Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second) - Math.floor(ms / 1000) * 1000;
+    } catch (e) { return 9 * 36e5; }
+  }
+  function sunLocal() { var P = sunPlace(), tz = (P && P.tz) || 'Asia/Seoul', off = tzOff(tz, sunMs), t = new Date(sunMs + off); return { y: t.getUTCFullYear(), mo: t.getUTCMonth(), d: t.getUTCDate(), min: t.getUTCHours() * 60 + t.getUTCMinutes(), off: off, tz: tz }; }
+  function sunSet(y, mo, d, min) { var P = sunPlace(), tz = (P && P.tz) || 'Asia/Seoul', g = Date.UTC(y, mo, d, 0, min); sunMs = g - tzOff(tz, g); sunMs = g - tzOff(tz, sunMs); }
+  function hm(min) { min = Math.round(min); return (min < 0 ? '전날 ' : '') + String(Math.floor(((min % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((min % 60) + 60) % 60).padStart(2, '0'); }
+  function faceAz() {   // '정면'이 바라보는 실제 방위(도). 없으면 null
+    var S = shot || (SHOTS[sunId] || []).filter(Boolean)[0]; if (!S) return null;
+    var x = S.cam[0] - S.look[0], z = S.cam[2] - S.look[2]; if (Math.abs(x) + Math.abs(z) < .01) return null;
+    return ((Math.atan2(x, -z) / RAD - (SUNN[sunId] || 0)) % 360 + 360) % 360;
+  }
+  function sunDay() {   // 그날의 해 시각표(그 장소 시각, 분)
+    var P = sunPlace(); if (!P) return null;
+    var L = sunLocal(), g = Date.UTC(L.y, L.mo, L.d, 0, 0) - L.off, out = { rise: null, set: null, gm: [], ge: [], bm: [], be: [], face: [], noonAlt: -90 }, prev = null, m, a, F = faceAz();
+    for (m = -2; m <= 1442; m += 2) {
+      a = sunPos(g + m * 6e4, P.lat, P.lng);
+      if (a[1] > out.noonAlt) out.noonAlt = a[1];
+      if (prev) {
+        if (prev[1] < -.833 && a[1] >= -.833) out.rise = m; if (prev[1] >= -.833 && a[1] < -.833) out.set = m;
+        if (a[1] >= -4 && a[1] < 6) (m < 720 ? out.gm : out.ge).push(m);
+        if (a[1] >= -6 && a[1] < -4) (m < 720 ? out.bm : out.be).push(m);
+        if (F != null && a[1] > 2 && Math.cos((a[0] - F) * RAD) > .12) out.face.push(m);
+      }
+      prev = a;
+    }
+    out.F = F; return out;
+  }
+  function spans(list) {   // 2분 간격 목록 → "hh:mm–hh:mm" 들
+    var r = [], s = null, p = null; list.forEach(function (m) { if (s == null) s = m; else if (m - p > 3) { r.push([s, p]); s = m; } p = m; }); if (s != null) r.push([s, p]);
+    return r.map(function (q) { return hm(q[0]) + '–' + hm(q[1]); }).join(', ');
+  }
+  var DIRK = ['북', '북북동', '북동', '동북동', '동', '동남동', '남동', '남남동', '남', '남남서', '남서', '서남서', '서', '서북서', '북서', '북북서'];
+  function dirName(az) { return DIRK[Math.round(az / 22.5) % 16]; }
+  function sunInfo() {
+    var el = box.querySelector('#m3dSunInfo'), P = sunPlace(); if (!el) return;
+    if (!sunOn) return;
+    if (!P) { el.textContent = '이 장소의 위도·경도를 찾지 못했어요.'; return; }
+    var L = sunLocal(), a = sunPos(sunMs, P.lat, P.lng), D = sunDay(), h = '';
+    box.querySelector('#m3dSunD').textContent = L.y + '년 ' + (L.mo + 1) + '월 ' + L.d + '일';
+    box.querySelector('#m3dSunT').textContent = hm(L.min) + (L.tz !== 'Asia/Seoul' ? ' (현지 시각)' : '');
+    h += '지금 해: <b>' + dirName(a[0]) + ' ' + Math.round(a[0]) + '°</b> · 고도 <b>' + a[1].toFixed(1) + '°</b>' + (a[1] < -6 ? ' (밤)' : a[1] < -.8 ? ' (해 진 뒤·뜨기 전)' : '') + '<br>';
+    h = h.replace('<br>', ' · ');
+    if (D.rise == null && D.set == null) h += (D.noonAlt > 0 ? '해가 지지 않는 날이에요' : '해가 뜨지 않는 날이에요') + '<br>';
+    else h += '일출 <b>' + hm(D.rise) + '</b> · 일몰 <b>' + hm(D.set) + '</b><br>';
+    h += '골든아워 <b>' + (spans(D.gm) || '—') + '</b> / <b>' + (spans(D.ge) || '—') + '</b> · 블루아워 <b>' + (spans(D.bm) || '—') + '</b> / <b>' + (spans(D.be) || '—') + '</b><br>';
+    if (D.F != null) h += (shot ? '이 구도에서 보이는 면' : '정면(첫 구도에서 보이는 면)') + '은 <b>' + dirName(D.F) + '쪽</b>을 봐요 — 그 면에 해가 드는 시간(순광): <b>' + (spans(D.face) || '이날은 없음') + '</b><br>';
+    h += '<small>모형의 방위는 어림이라 몇 도 어긋날 수 있어요.' + (SUNN[sunId] == null ? ' 모형 위쪽(북쪽)을 기준으로 계산했어요.' : '') + '</small>';
+    el.innerHTML = h;
+    box.querySelector('#m3dSunDay').value = Math.min(364, Math.floor((Date.UTC(L.y, L.mo, L.d) - Date.UTC(L.y, 0, 1)) / 864e5));
+    box.querySelector('#m3dSunMin').value = L.min - L.min % 5;
+  }
+  function sunApply() {
+    var P = sunPlace(); if (!P || !renderer) { sunInfo(); return; }
+    var a = sunPos(sunMs, P.lat, P.lng), b = (a[0] + (SUNN[sunId] || 0)) * RAD, al = Math.max(a[1], -2) * RAD, c = Math.cos(al);
+    sunOv = [Math.sin(b) * c, Math.max(Math.sin(al), .015), -Math.cos(b) * c];
+    var name = a[1] > 9 ? 'day' : a[1] > -5 ? 'sunset' : 'night';
+    sunK = name === 'day' ? Math.min(1, .45 + Math.sin(a[1] * RAD) * 1.1) : name === 'sunset' ? Math.max(.08, Math.min(1, (a[1] + 2) / 8)) : 1;
+    if (name === 'night') sunOv = null;
+    setLight(name); sunInfo();
+  }
+  function sunStart() {
+    sunOn = true; box.querySelector('#m3dSun').setAttribute('aria-pressed', 'true'); box.querySelector('#m3dSunBox').hidden = false;
+    if (renderer && current) sunApply(); else sunInfo(); resize();
+  }
+  function sunStop() {
+    if (!sunOn) return; sunOn = false; sunOv = null; sunK = 1;
+    box.querySelector('#m3dSun').setAttribute('aria-pressed', 'false'); box.querySelector('#m3dSunBox').hidden = true; resize();
+  }
+  function sunQuick(q) {
+    var L = sunLocal(), D;
+    if (q === 'now') sunMs = Date.now();
+    else if (/^\d{4}$/.test(q)) sunSet(L.y, +q.slice(0, 2) - 1, +q.slice(2), L.min);
+    else { D = sunDay(); if (!D) return; var m = q === 'rise' ? D.rise : q === 'set' ? D.set : (D.ge.length ? D.ge[0] : null); if (m == null) return; sunSet(L.y, L.mo, L.d, m); }
+    sunApply();
+  }
+  box.querySelector('#m3dSunDay').addEventListener('input', function () { var L = sunLocal(), t = new Date(Date.UTC(L.y, 0, 1) + this.value * 864e5); sunSet(L.y, t.getUTCMonth(), t.getUTCDate(), L.min); sunApply(); });
+  box.querySelector('#m3dSunMin').addEventListener('input', function () { var L = sunLocal(); sunSet(L.y, L.mo, L.d, +this.value); sunApply(); });
   function setLight(name) {
     light = name; var p = PRESETS[name];
     var key = name + (mirrorSky ? 'm' : '');
@@ -14991,7 +15104,7 @@
       if (!skyBall) { skyBall = new T.Mesh(new T.SphereGeometry(22000, 48, 24), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false })); skyBall.renderOrder = -10; skyBall.frustumCulled = false; scene.add(skyBall); }
       skyBall.material.map = skyTex(name); skyBall.material.needsUpdate = true; skyBall.position.set(shot.cam[0], 0, shot.cam[2]); skyBall.visible = true;
     } else if (skyBall) skyBall.visible = false;
-    waters.forEach(function (w) { var u = w.material.uniforms, v = new T.Vector3(p.dir[0], p.dir[1], p.dir[2]).normalize(); u.sunDirection.value.copy(v); u.sunColor.value.set(name === 'night' ? 0x6f7fb0 : name === 'sunset' ? 0xffb070 : 0xffffff); u.waterColor.value.set(name === 'night' ? 0x01070c : name === 'sunset' ? 0x241f2e : 0x0f3944); });
+    waters.forEach(function (w) { var u = w.material.uniforms, v = new T.Vector3((sunOv || p.dir)[0], (sunOv || p.dir)[1], (sunOv || p.dir)[2]).normalize(); u.sunDirection.value.copy(v); u.sunColor.value.set(name === 'night' ? 0x6f7fb0 : name === 'sunset' ? 0xffb070 : 0xffffff); u.waterColor.value.set(name === 'night' ? 0x01070c : name === 'sunset' ? 0x241f2e : 0x0f3944); });
     dirty = 3;
     nightOnly.forEach(function (m) { if (m.userData.cut) return; m.visible = name === 'night' || (name === 'sunset' && m.isInstancedMesh && m.material.transparent !== true); });
     scene.fog = shot ? new T.Fog(new T.Color(p.hor).getHex(), span * 4, 16000) : null;
@@ -15003,12 +15116,12 @@
       var sc = sun.shadow.camera; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 1; sc.far = e * 8; sc.updateProjectionMatrix(); R = e * 3;
     }
     sun.target.position.set(cx, cy, cz); sun.target.updateMatrixWorld();
-    sun.position.set(cx + p.dir[0] * R, cy + p.dir[1] * R, cz + p.dir[2] * R);
+    var sd = sunOv || p.dir; sun.position.set(cx + sd[0] * R, cy + sd[1] * R, cz + sd[2] * R); if (sunOv) sun.intensity = p.si * sunK;
     hemi.intensity = p.hemi; hemi.color.set(p.hor);
     glow.forEach(function (m) { m.emissiveIntensity = p.em; });
     lamps.forEach(function (l) { l[0].emissiveIntensity = name === 'night' ? l[1] : (name === 'sunset' ? l[1] * .15 : 0); });
     renderer.toneMappingExposure = p.exp;
-    box.querySelectorAll('[data-light]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.light === name)); });
+    box.querySelectorAll('[data-light]').forEach(function (b) { b.setAttribute('aria-pressed', String(!sunOn && b.dataset.light === name)); });
   }
   function init() {
     T = window.THREE;
@@ -15122,7 +15235,7 @@
     box.classList.toggle('shot', !!shot); box.classList.remove('free');
     box.querySelector('#m3dFree').setAttribute('aria-pressed', 'false');
     note.textContent = shot ? shot.say + ' 주변 건물과 지형은 어림해서 놓은 것이라 실제 사진과 차이가 있어요.' : '끌어서 돌리기 · 두 손가락 벌리기 또는 휠로 확대 · 두 손가락으로 끌기(마우스는 오른쪽 버튼)로 옮기기 · 형태를 단순화한 모형이에요';
-    setLight(light); resize();
+    sunId = id; setLight(light); if (sunOn) sunApply(); else sunInfo(); resize();
   }
   function open(id, si) {
     var M = MODELS[id]; if (!M) return;
@@ -15148,7 +15261,9 @@
     if (t.closest('#m3dGrid')) { var on = frame.classList.toggle('grid'); box.querySelector('#m3dGrid').setAttribute('aria-pressed', String(on)); return; }
     if (t.closest('#m3dFree') && shot && controls) { free = !free; controls.enabled = free; box.classList.toggle('free', free); box.querySelector('#m3dFree').setAttribute('aria-pressed', String(free)); if (!free) aim(); dirty = 3; return; }
     if (t.closest('#m3dClose')) { close(); return; }
-    var l = t.closest('[data-light]'); if (l && renderer) { setLight(l.dataset.light); return; }
+    if (t.closest('#m3dSun')) { if (sunOn) { sunStop(); if (renderer) setLight(light); } else sunStart(); return; }
+    var sq = t.closest('[data-sunq]'); if (sq) { sunQuick(sq.dataset.sunq); return; }
+    var l = t.closest('[data-light]'); if (l && renderer) { sunStop(); setLight(l.dataset.light); return; }
     if (t.closest('#m3dSpin') && controls) { controls.autoRotate = !controls.autoRotate; box.querySelector('#m3dSpin').setAttribute('aria-pressed', String(controls.autoRotate)); return; }
     if (t.closest('#m3dHome') && home && !shot) { camera.position.copy(home.pos); controls.target.copy(home.target); controls.update(); }
   });
