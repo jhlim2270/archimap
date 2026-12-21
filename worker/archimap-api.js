@@ -6,7 +6,9 @@
 //   /bld?lat=37.5126&lng=127.1025   좌표가 놓인 필지(없으면 둘레 60 m 안 필지)를 브이월드 연속지적도로 찾아
 //                                   국토교통부 건축물대장 표제부(BldRgstHubService/getBrTitleInfo)를 돌려줍니다.
 //   /bld?pnu=1171010100100290000    필지 고유번호(19자리)로 바로 찾습니다.
-// 돌려주는 값: { pnu, addr, items: [{ name, dong, main, purps, grnd, ugrnd, heit, tot, arch, use, road }] }
+//   /foot?lat=…&lng=…&r=80          둘레 r m(최대 200) 안의 브이월드 도로명주소 건물 윤곽(LT_C_SPBD) — 3D 제작 키트의 실측 평면도용
+//   /pano?lat=…&lng=…&r=60          둘레의 카카오맵 로드뷰 촬영 지점(사진 경로 · 방향 · 위치 · 날짜) — 키트의 로드뷰 사진용(사진 자체는 브라우저가 받아 자른다)
+// 돌려주는 값(/bld): { pnu, addr, items: [{ name, dong, main, purps, grnd, ugrnd, heit, tot, arch, use, road }] }
 // 결과는 30일 동안 저장해 두고 다시 씁니다.
 const ALLOW = ['https://www.archimap4.com', 'https://archimap4.com', 'https://jhlim2270.github.io'];
 const cors = (o) => ({ 'Access-Control-Allow-Origin': ALLOW.includes(o) ? o : ALLOW[0], Vary: 'Origin' });
@@ -19,7 +21,19 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors(origin), 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Max-Age': '86400' } });
     const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin), ...extra } });
     const kind = url.pathname.replace(/^\/+|\/+$/g, '');
-    if (kind !== 'bld') return json({ error: '주소는 /bld?lat=…&lng=… 또는 /bld?pnu=… 입니다' }, 404);
+    if (kind === 'foot' || kind === 'pano') {
+      const la = +url.searchParams.get('lat'), ln = +url.searchParams.get('lng'), rr = Math.min(200, Math.max(20, +url.searchParams.get('r') || 80));
+      if (!(la > 33 && la < 39 && ln > 124 && ln < 132)) return json({ error: 'lat·lng(한국 안)를 넣어 주세요' }, 400);
+      const ck2 = new Request('https://cache.archimap/' + kind + '1/' + la.toFixed(5) + ',' + ln.toFixed(5) + ',' + rr), c2 = caches.default, h2 = await c2.match(ck2);
+      if (h2) { const r = new Response(h2.body, h2); for (const [k, v] of Object.entries(cors(origin))) r.headers.set(k, v); return r; }
+      let body;
+      try { body = kind === 'foot' ? await foot(env, la, ln, rr) : await pano(la, ln, rr); }
+      catch (e) { return json({ error: kind === 'foot' ? '브이월드 건물 윤곽을 읽지 못했습니다' : '카카오맵 로드뷰 지점을 읽지 못했습니다', detail: String(e && e.message || e) }, 502); }
+      const r2 = json(body, 200, { 'Cache-Control': 'public, max-age=' + (kind === 'foot' ? 2592000 : 604800) });
+      ctx.waitUntil(c2.put(ck2, r2.clone()));
+      return r2;
+    }
+    if (kind !== 'bld') return json({ error: '주소는 /bld · /foot · /pano 입니다' }, 404);
     if (!env.DATA_GO_KR_KEY) return json({ error: 'Cloudflare에 비밀 값 DATA_GO_KR_KEY가 없습니다' }, 500);
     const pnu = url.searchParams.get('pnu') || '', lat = +url.searchParams.get('lat'), lng = +url.searchParams.get('lng');
     if (!/^\d{19}$/.test(pnu) && !(lat > 33 && lat < 39 && lng > 124 && lng < 132)) return json({ error: 'pnu(19자리) 또는 lat·lng(한국 안)를 넣어 주세요' }, 400);
@@ -79,4 +93,43 @@ async function title(env, pnu) {
       use: tag(x, 'useAprDay'), road: tag(x, 'newPlatPlc') || tag(x, 'platPlc') });
   }
   return items;
+}
+
+// 브이월드 도로명주소 건물(LT_C_SPBD): 둘레 r m 안의 건물 윤곽(경도·위도)과 이름·층수
+async function foot(env, lat, lng, r) {
+  if (!env.VWORLD_KEY) throw new Error('Cloudflare에 비밀 값 VWORLD_KEY가 없습니다');
+  const dy = r / 111000, dx = r / (111000 * Math.cos(lat * Math.PI / 180)), out = [];
+  for (let page = 1; page <= 3; page++) {
+    const q = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&size=1000&page=' + page + '&data=LT_C_SPBD' +
+      '&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=BOX(' + [lng - dx, lat - dy, lng + dx, lat + dy].map((v) => v.toFixed(6)).join(',') + ')&key=' + encodeURIComponent(env.VWORLD_KEY) + '&domain=' + encodeURIComponent('https://www.citymap4.com');
+    const res = await fetch(q, { headers: { Referer: 'https://www.citymap4.com/' } }), j = await res.json(), s = j && j.response;
+    if (!s || s.status === 'ERROR') throw new Error((s && s.error && s.error.text) || 'vworld error');
+    if (s.status === 'NOT_FOUND') break;
+    for (const f of s.result.featureCollection.features || []) {
+      const p = f.properties || {};
+      out.push({ id: p.bd_mgt_sn || p.bul_man_no || '', name: p.buld_nm || p.bld_nm || '', dc: p.buld_nm_dc || '', grnd: +(p.gro_flo_co || 0) || null, ugrnd: +(p.und_flo_co || 0) || null, road: [p.rn, p.buld_mnnm, p.buld_slno].filter(Boolean).join(' '), geom: f.geometry });
+    }
+    if (page >= +((s.page && s.page.total) || 1)) break;
+  }
+  return { lat, lng, r, count: out.length, buildings: out };
+}
+
+// 카카오맵 로드뷰 촬영 지점: 공개 API 가 없어 카카오맵 웹이 쓰는 검색 주소를 부르고, 응답 꼴이 바뀌어도 되도록 사진 경로가 있는 항목을 넓게 찾는다
+async function pano(lat, lng, r) {
+  const q = 'https://rv.map.kakao.com/roadview-search/v2/nodes?PX=' + lng + '&PY=' + lat + '&RAD=' + r + '&PAGE_SIZE=50&INPUT=wgs&TYPE=w&SERVICE=glpano';
+  const res = await fetch(q, { headers: { Referer: 'https://map.kakao.com/', 'User-Agent': 'Mozilla/5.0' } }), txt = await res.text();
+  let j; try { j = JSON.parse(txt.replace(/^[^({]*\(|\);?\s*$/g, '')); } catch (e) { throw new Error('응답을 읽지 못함 ' + res.status); }
+  const out = [], seen = new Set();
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    const path = o.img_path || o.imgPath || o.path;
+    if (typeof path === 'string' && /^\/\d{4}\//.test(path)) {
+      const x = +(o.wgsx || o.wgs_x || o.lng || o.lon || o.x || o.wphotox), y = +(o.wgsy || o.wgs_y || o.lat || o.y || o.wphotoy);
+      if (!seen.has(path)) { seen.add(path); out.push({ path, pan: +(o.pan || o.Pan || 0), lng: x > 120 && x < 135 ? x : null, lat: y > 30 && y < 45 ? y : null, date: String(o.shot_date || o.shotDate || o.date || '').slice(0, 10), id: o.id || o.panoid || '' }); }
+    }
+    Object.values(o).forEach(walk);
+  };
+  walk(j);
+  return { lat, lng, r, count: out.length, panos: out };
 }

@@ -106,6 +106,11 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
         <li><b>비율</b>(3:2 · 4:5 · 16:9)과 <b>방향</b>(가로·세로)으로 인화·SNS 비율을 미리 맞춰 봐요.</li>
         <li><b>높이</b>: 서서(1.6 m) · 낮게(0.5 m) · 육교·계단 위(6 m) · <b>건너편 건물 층수</b>(층고 3 m, 그 층 눈높이 — citymap4 층별 조망과 같은 방식). 카메라 바로 아래 땅에서 잰 높이가 표시돼요.</li>
         <li>촬영 위치마다 <b>이 자리 로드뷰 열기</b>를 누르면 카카오맵 로드뷰가 새 창으로 열려 실제 모습을 확인할 수 있어요.</li></ol></div>
+      <div class="hp-s"><h3><i>06</i>3D 모델 제작 키트 받기</h3>
+        <ol><li><a href="tools/kit.html"><b>3D 모델 제작 키트</b></a> 페이지를 열어요(지도 아래 맨 끝에도 링크가 있어요).</li>
+        <li>왼쪽 목록에서 장소를 고르고 <b>선택한 키트 받기</b>를 누르면 ZIP 이 내려받아져요. 이름을 누르면 미리 볼 수 있어요.</li>
+        <li>장소 폴더에는 <b>plan.png</b>(실측 평면도: 미터 눈금·변 길이·북쪽 화살표·원점), <b>spec.json</b>(동별 윤곽 좌표·층수·높이·건축물대장), <b>prompt.txt</b>(3D AI 지시문, 한국어+영어), <b>photos/</b>(카카오 로드뷰를 건물 쪽으로 자른 사진 — 받을 때 브라우저가 바로 만들어요)가 들어 있어요.</li>
+        <li>3D AI 에서 만든 <b>.glb</b> 를 폴더 이름(예: lotte.glb)으로 저장해 채팅이나 저장소 models/ 폴더에 올려 주시면 사이트 모형을 그것으로 바꿔요.</li></ol></div>
       <div class="hp-s"><h3><i>05</i>지도 표시 · 건축물대장</h3>
         <ul><li>지도 오른쪽 위 <b>지도 표시</b>에서 점 색을 <b>종류 · 건축 양식 · 준공 연대 · 건축가</b>로 바꿀 수 있어요. 지도 아래 범례도 함께 바뀌어요.</li>
         <li>준공 연대는 국토교통부 <b>건축물대장의 사용승인 연도</b>를 쓰고, 대장이 없는 곳(궁궐·사찰 등)은 자료의 연도를 써요.</li>
@@ -350,7 +355,7 @@ header{border-bottom:2px solid var(--ink);background:var(--bg)}
 footer{border-top:2px solid var(--ink);padding:16px 0 30px;font-size:12.5px;color:var(--mut)}
 </style>
 <div id="lb" role="dialog" aria-modal="true" aria-label="참고 사진"><img alt="참고 사진"><div><button type="button" class="del">삭제</button><button type="button" class="close">닫기</button></div></div>
-<footer><div class="wrap">건축 정보와 촬영 팁은 일반 안내예요. 개방 시간, 입장료, 촬영 규정(삼각대·드론), 공사·행사 통제는 방문 전 공식 안내를 확인하세요. 좌표는 대략적인 위치라 정확한 길찾기는 구글 지도·네이버 지도 링크를 쓰세요. 일출·일몰 시간은 계산값이라 지형에 따라 몇 분 다를 수 있어요. 시·도와 각국 주·도 경계는 amCharts 지도 데이터를 쓰고, 시군구와 서울 구 경계는 청사 위치를 기준으로 나눈 대략적인 구획이에요.</div></footer>
+<footer><div class="wrap"><a href="tools/kit.html" style="color:var(--ink);font-weight:700">3D 모델 제작 키트</a> · 건축 정보와 촬영 팁은 일반 안내예요. 개방 시간, 입장료, 촬영 규정(삼각대·드론), 공사·행사 통제는 방문 전 공식 안내를 확인하세요. 좌표는 대략적인 위치라 정확한 길찾기는 구글 지도·네이버 지도 링크를 쓰세요. 일출·일몰 시간은 계산값이라 지형에 따라 몇 분 다를 수 있어요. 시·도와 각국 주·도 경계는 amCharts 지도 데이터를 쓰고, 시군구와 서울 구 경계는 청사 위치를 기준으로 나눈 대략적인 구획이에요.</div></footer>
 
 <script>
 window.DATA = [];

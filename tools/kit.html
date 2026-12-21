@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 모델 제작 키트 — archimap</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{color-scheme:light;--ink:#141414;--mut:#77766f;--bg:#f6f5f1;--card:#fffefb;--line:#e4e2dc;--acc:#2f6bff;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:400 14px/1.6 'Noto Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px 14px;border-bottom:2px solid var(--ink)}
+header small{font:400 15px/1 'Archivo Black',var(--mono);display:block;margin-bottom:6px}header small a{color:inherit;text-decoration:none}
+h1{margin:0 0 6px;font-size:26px;font-weight:900;letter-spacing:-.02em}
+header p{margin:0;color:var(--mut);max-width:860px}
+main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;min-height:calc(100vh - 110px)}
+aside{border-right:2px solid var(--ink);padding:14px 16px;overflow:auto;max-height:calc(100vh - 20px);position:sticky;top:0;background:var(--bg)}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+button{font:inherit;border:2px solid var(--ink);background:var(--card);padding:5px 10px;cursor:pointer;min-height:36px;font-weight:700}
+button.pri{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+#q{width:100%;font:inherit;border:2px solid var(--ink);background:var(--card);padding:6px 10px;min-height:38px;margin-bottom:6px}
+.grp{margin:14px 0 4px;font:700 11px var(--mono);letter-spacing:.08em;color:var(--mut);border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+label.it{display:flex;align-items:center;gap:8px;padding:5px 4px;cursor:pointer;border-bottom:1px dashed var(--line)}
+label.it:hover{background:#efede7}label.it.on{background:#e6ecfb}
+label.it span{flex:1}label.it span:hover{text-decoration:underline}label.it small{color:var(--mut);font-size:11px;white-space:nowrap}
+section{padding:18px 24px}
+#st{margin:6px 0 0;color:var(--mut);min-height:1.5em;font-size:13px}
+.prog{height:6px;border:1.5px solid var(--ink);margin-top:6px}.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.how{border:2px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);padding:12px 16px;margin-bottom:20px}
+.how h2{margin:0 0 6px;font-size:15px;font-weight:900}.how ol{margin:4px 0 0;padding-left:20px}.how li{margin:3px 0}
+code{font:500 12.5px var(--mono);background:#ebe9e2;padding:0 4px}
+#pv h2{margin:0;font-size:22px;font-weight:900}#pv .meta{color:var(--mut);margin:2px 0 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.row img,.row canvas{border:2px solid var(--ink);background:#fff;max-width:100%}
+.plan{width:460px}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ph figure{margin:0}.ph figcaption{font-size:11px;color:var(--mut)}.ph canvas{height:260px;width:auto}
+pre{white-space:pre-wrap;background:var(--card);border:2px solid var(--ink);padding:12px;font:500 12px/1.55 var(--mono);max-height:420px;overflow:auto;flex:1;min-width:280px;margin:0}
+.warn{border:2px solid var(--ink);border-left-width:8px;padding:8px 12px;background:var(--card);margin:10px 0}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;border-bottom:2px solid var(--ink)}.plan{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <small><a href="../">archimap</a></small>
+  <h1>3D 모델 제작 키트</h1>
+  <p>바깥 3D 모델링 AI에 넘길 자료(실측 평면도·높이·건축물대장·로드뷰 사진·지시문)를 장소별로 묶어 내려받는 도구예요. 평면도는 브이월드 건물 윤곽(LT_C_SPBD)으로 그리고, 사진은 이 브라우저에서 카카오맵 로드뷰를 바로 잘라 만들어요. 아무것도 서버에 올리지 않아요.</p>
+</header>
+<main>
+<aside>
+  <input id="q" type="search" placeholder="장소 이름 검색" aria-label="장소 검색">
+  <div class="ctl"><button type="button" id="all">보이는 것 모두 선택</button><button type="button" id="none">선택 해제</button></div>
+  <div class="ctl"><button type="button" class="pri" id="dl" disabled>선택한 키트 받기 (ZIP)</button></div>
+  <div id="st">불러오는 중…</div>
+  <div class="prog"><i id="pg"></i></div>
+  <div id="list"></div>
+</aside>
+<section>
+  <div class="how">
+    <h2>쓰는 순서</h2>
+    <ol>
+      <li>왼쪽에서 장소를 고르고 <b>선택한 키트 받기</b>를 누르면 ZIP 파일이 내려받아져요. 장소 이름을 누르면 아래에서 미리 볼 수 있어요.</li>
+      <li>ZIP 안의 장소 폴더에서 <code>plan.png</code>, <code>photos/</code> 사진을 3D 모델링 AI(사진·설명 → 3D, .glb 를 내주는 도구)에 올리고 <code>prompt.txt</code> 내용을 붙여넣어요. 나무·차에 가려진 사진은 빼세요.</li>
+      <li>결과를 <b>.glb</b> 로 받아요 — 미터 단위, 위쪽 +Y, 원점 = 평면도의 파란 + (바닥), −Z = 북쪽, 삼각형 5만 개·텍스처 2048px 이하.</li>
+      <li>파일 이름을 폴더 이름과 같게(예: <code>lotte.glb</code>) 저장해 채팅에 올리거나 GitHub 저장소 <code>models/</code> 폴더에 올려 주세요. 그러면 실측 윤곽 자리에 맞춰 세우고, 그 자리의 기존 모형 대신 쓰도록 연결해요.</li>
+    </ol>
+  </div>
+  <div id="pv"><p style="color:var(--mut)">왼쪽 목록에서 장소 이름을 누르면 평면도·사진·지시문을 미리 볼 수 있어요.</p></div>
+</section>
+</main>
+<script>
+window.DATA = [];
+function B(id,r,n,en,c,lat,lng,y,a,s,sum,f,sp,d,nt,w,tz){DATA.push({t:'b',id,r,n,en,c,lat,lng,y,a,s,sum,f,sp,d,nt,w,tz:tz||'Asia/Seoul'})}
+function V(id,r,n,en,c,lat,lng,kind,sum,see,sp,d,nt,w,tz){DATA.push({t:'v',id,r,n,en,c,lat,lng,kind,sum,see,sp,d,nt,w,tz:tz||'Asia/Seoul'})}
+function R(){B.apply(null,arguments);DATA[DATA.length-1].t='r'}
+function J(){B.apply(null,arguments);DATA[DATA.length-1].t='j'}
+function MOD(){B.apply(null,arguments);DATA[DATA.length-1].t='m'}
+function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
+</script>
+<script src="../data-seoul.js"></script>
+<script src="../data-korea.js"></script>
+<script src="../data-views.js"></script>
+<script src="../data-more.js"></script>
+<script src="../data-styles.js"></script>
+<script src="../data-awards.js"></script>
+<script>
+(function () {
+  var API = 'https://archimap-api.a01092721729.workers.dev/';
+  var KRR = { '서울': '서울', '분당·성남': '분당·성남', '한국': '지방' };
+  var L = DATA.filter(function (b) { return KRR[b.r] && b.t !== 'v'; }), SEL = {}, CACHE = {};
+  var $ = function (id) { return document.getElementById(id); };
+  function st(t) { $('st').textContent = t; } function pg(f) { $('pg').style.width = Math.round(f * 100) + '%'; }
+  var D2R = Math.PI / 180;
+
+  // ---------- 목록 ----------
+  function drawList() {
+    var q = $('q').value.trim(), el = $('list'), last = ''; el.innerHTML = '';
+    L.forEach(function (b) {
+      if (q && (b.n + ' ' + b.en + ' ' + b.c).toLowerCase().indexOf(q.toLowerCase()) < 0) return;
+      var g = KRR[b.r]; if (g !== last) { last = g; var h = document.createElement('div'); h.className = 'grp'; h.textContent = g; el.appendChild(h); }
+      var l = document.createElement('label'); l.className = 'it' + (SEL[b.id] ? ' on' : ''); l.innerHTML = '<input type="checkbox"><span></span><small></small>';
+      l.querySelector('span').textContent = b.n; l.querySelector('small').textContent = b.id;
+      var cb = l.querySelector('input'); cb.checked = !!SEL[b.id];
+      cb.addEventListener('change', function () { SEL[b.id] = cb.checked; l.classList.toggle('on', cb.checked); upd(); });
+      l.querySelector('span').addEventListener('click', function (e) { e.preventDefault(); show(b); });
+      b._cb = cb; b._l = l; el.appendChild(l);
+    });
+  }
+  function upd() { var n = L.filter(function (b) { return SEL[b.id]; }).length; $('dl').disabled = !n; $('dl').textContent = n ? '선택한 키트 받기 (' + n + '곳, ZIP)' : '선택한 키트 받기 (ZIP)'; }
+  $('q').addEventListener('input', drawList);
+  $('all').onclick = function () { L.forEach(function (b) { if (b._l && b._l.isConnected) SEL[b.id] = true; }); drawList(); upd(); };
+  $('none').onclick = function () { SEL = {}; drawList(); upd(); };
+  drawList(); st(L.length + '곳 (건축물 · 국내)'); upd();
+
+  // ---------- 자료 모으기: 건물 윤곽 · 건축물대장 · 로드뷰 지점 ----------
+  function getJ(path) { return fetch(API + path).then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error || r.status); return j; }); }); }
+  function inPoly(p, ring) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var a = ring[i], b = ring[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+  function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  function rings(g) { return !g ? [] : g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(function (p) { return p[0]; }) : []; }
+  function sumBld(j) {
+    var it = (j && j.items || []).filter(function (x) { return x && (x.tot || x.grnd); }); if (!it.length) return null;
+    var main = it.filter(function (x) { return /주/.test(x.main || ''); }), pool = main.length ? main : it, top = pool.slice().sort(function (a, c) { return (c.tot || 0) - (a.tot || 0); })[0];
+    return { pnu: j.pnu, addr: j.addr, items: it, main: top };
+  }
+  function gather(b) {
+    if (CACHE[b.id]) return CACHE[b.id];
+    var kx = 111320 * Math.cos(b.lat * D2R), ky = 110540, P = function (q) { return [(q[0] - b.lng) * kx, (q[1] - b.lat) * ky]; };
+    return (CACHE[b.id] = Promise.all([getJ('foot?lat=' + b.lat + '&lng=' + b.lng + '&r=160'), getJ('bld?lat=' + b.lat + '&lng=' + b.lng).catch(function () { return null; }), getJ('pano?lat=' + b.lat + '&lng=' + b.lng + '&r=90').catch(function () { return null; })])
+      .then(function (a) {
+        var F = [], reg = sumBld(a[1]);
+        (a[0].buildings || []).forEach(function (f) { rings(f.geom).forEach(function (r) { if (r.length > 3) F.push({ f: f, ring: r.map(P) }); }); });
+        if (!F.length) throw new Error('둘레 160 m 안에서 브이월드 건물 윤곽을 찾지 못했어요');
+        var hit = F.filter(function (x) { return inPoly([0, 0], x.ring); }), pick;
+        if (!hit.length) { var best = null, bd = 1e9; F.forEach(function (x) { for (var i = 0; i < x.ring.length - 1; i++) { var d = segD([0, 0], x.ring[i], x.ring[i + 1]); if (d < bd) { bd = d; best = x; } } }); if (bd > 45) throw new Error('좌표에서 45 m 안에 건물 윤곽이 없어요(가장 가까운 건물 ' + Math.round(bd) + ' m)'); hit = [best]; }
+        var nm = hit[0].f.name;
+        pick = F.filter(function (x) { if (hit.indexOf(x) >= 0) return true; if (!nm || x.f.name !== nm) return false; var c = x.ring[0]; return Math.hypot(c[0], c[1]) < 160; });
+        var xs = [], ys = []; pick.forEach(function (x) { x.ring.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+        var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, cy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+        var W = Math.max.apply(null, xs) - Math.min.apply(null, xs), Dd = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+        var bl = pick.map(function (x, i) {
+          var fl = x.f.grnd || (reg && i === 0 ? reg.main.grnd : null), h = i === 0 && reg && reg.main.heit ? reg.main.heit : fl ? Math.round(fl * 3.6 * 10) / 10 : null;
+          return { name: x.f.name || b.n, dong: x.f.dc || '', floors: fl, basement: x.f.ugrnd || (reg && i === 0 ? reg.main.ugrnd : null), height: h, heightFrom: i === 0 && reg && reg.main.heit ? '건축물대장' : fl ? '층수 × 3.6 m 어림' : '없음',
+            footprint: x.ring.map(function (p) { return [Math.round((p[0] - cx) * 100) / 100, Math.round(-(p[1] - cy) * 100) / 100]; }) };
+        });
+        var oLng = b.lng + cx / kx, oLat = b.lat + cy / ky, H = Math.max.apply(null, bl.map(function (x) { return x.height || 0; })) || null;
+        var pan = ((a[2] && a[2].panos) || []).filter(function (q) { return q.lat && q.lng && q.path; }).map(function (q) {
+          var e = (oLng - q.lng) * kx, n = (oLat - q.lat) * ky; return [q.path, q.pan, (Math.atan2(e, n) / D2R + 360) % 360, Math.round(Math.hypot(e, n)), q.date || ''];
+        }).filter(function (q) { return q[3] > 12 && q[3] < 160; });
+        var chosen = []; pan.sort(function (p, q) { return p[3] - q[3]; }).forEach(function (q) { if (chosen.length < 6 && chosen.every(function (c) { return Math.abs(((q[2] - c[2] + 540) % 360) - 180) > 35; })) chosen.push(q); });
+        return { b: b, W: Math.round(W * 10) / 10, D: Math.round(Dd * 10) / 10, H: H, origin: [oLat, oLng], bl: bl, reg: reg, pano: chosen, panoOk: !!a[2], rings: pick.map(function (x) { return x.ring.map(function (p) { return [p[0] - cx, p[1] - cy]; }); }) };
+      }));
+  }
+
+  // ---------- 실측 평면도 (미터 눈금 · 변 길이 · 북쪽 화살표 · 원점) ----------
+  function plan(K, S) {
+    var c = document.createElement('canvas'); c.width = c.height = S; var g = c.getContext('2d'), M = S * .12;
+    var R = Math.max(K.W, K.D) / 2 * 1.15 + 4, sc = (S / 2 - M) / R, X = function (x) { return S / 2 + x * sc; }, Y = function (y) { return S / 2 - y * sc; };
+    g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+    var step = R > 150 ? 50 : R > 70 ? 20 : R > 30 ? 10 : 5;
+    g.font = '500 ' + Math.round(S / 75) + 'px JetBrains Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+    for (var v = -Math.floor(R / step) * step; v <= R; v += step) {
+      g.strokeStyle = v === 0 ? '#9db6f5' : '#e3e1da'; g.lineWidth = v === 0 ? 1.5 : 1;
+      g.beginPath(); g.moveTo(X(v), Y(R)); g.lineTo(X(v), Y(-R)); g.moveTo(X(-R), Y(v)); g.lineTo(X(R), Y(v)); g.stroke();
+      g.fillStyle = '#8a887f'; if (v) { g.fillText(v + '', X(v), Y(-R) + 4); g.textAlign = 'right'; g.fillText(-v + '', X(-R) - 4, Y(v) - S / 150); g.textAlign = 'center'; }
+    }
+    g.fillStyle = '#55544f'; g.font = '700 ' + Math.round(S / 70) + 'px JetBrains Mono, monospace'; g.textAlign = 'right'; g.fillText('X → 동쪽 +', X(R), Y(-R) + S / 38); g.textAlign = 'left'; g.fillText('Z (남쪽 +, 북쪽 −)', X(-R) - S / 20, Y(R) - S / 40);
+    K.rings.forEach(function (r, i) {
+      g.beginPath(); r.forEach(function (p, k) { k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])); }); g.closePath();
+      g.fillStyle = i ? 'rgba(20,20,20,.08)' : 'rgba(20,20,20,.14)'; g.fill(); g.strokeStyle = '#141414'; g.lineWidth = S / 400; g.stroke();
+    });
+    g.font = '700 ' + Math.round(S / 62) + 'px JetBrains Mono, monospace'; g.fillStyle = '#d6201c'; g.textBaseline = 'middle';
+    K.rings.forEach(function (r) {
+      var min = r.length > 14 ? 8 : 3;
+      for (var k = 0; k < r.length - 1; k++) { var a = r[k], b = r[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < min || L * sc < S / 22) continue;
+        var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, cx = r.reduce(function (s, p) { return s + p[0]; }, 0) / r.length, cy = r.reduce(function (s, p) { return s + p[1]; }, 0) / r.length;
+        if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+        var t = (Math.round(L * 10) / 10) + '', tx = X(mx + nx * 14 / sc), ty = Y(my + ny * 14 / sc), w = g.measureText(t).width + 6;
+        g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(tx - w / 2, ty - S / 110, w, S / 55); g.fillStyle = '#d6201c'; g.fillText(t, tx, ty); }
+    });
+    var o = S / 40; g.strokeStyle = '#2f6bff'; g.lineWidth = S / 250; g.beginPath(); g.moveTo(X(0) - o, Y(0)); g.lineTo(X(0) + o, Y(0)); g.moveTo(X(0), Y(0) - o); g.lineTo(X(0), Y(0) + o); g.stroke();
+    g.fillStyle = '#2f6bff'; g.font = '700 ' + Math.round(S / 64) + 'px Noto Sans KR, sans-serif'; g.textAlign = 'left'; g.fillText('원점 (0, 0) · 바닥', X(0) + o + 4, Y(0) + o);
+    var ax = S - M * .55, ay = M * .75; g.fillStyle = '#141414'; g.beginPath(); g.moveTo(ax, ay - S / 24); g.lineTo(ax + S / 70, ay + S / 60); g.lineTo(ax, ay + S / 120); g.lineTo(ax - S / 70, ay + S / 60); g.closePath(); g.fill();
+    g.font = '900 ' + Math.round(S / 40) + 'px Noto Sans KR, sans-serif'; g.textAlign = 'center'; g.fillText('N', ax, ay + S / 26); g.font = '500 ' + Math.round(S / 80) + 'px Noto Sans KR, sans-serif'; g.fillText('북쪽 = −Z', ax, ay + S / 16);
+    var sb = step * 2 * sc, bx = M * .5, by = S - M * .35; g.strokeStyle = '#141414'; g.lineWidth = S / 300; g.beginPath(); g.moveTo(bx, by - 8); g.lineTo(bx, by); g.lineTo(bx + sb, by); g.lineTo(bx + sb, by - 8); g.moveTo(bx + sb / 2, by - 5); g.lineTo(bx + sb / 2, by); g.stroke();
+    g.fillStyle = '#141414'; g.textAlign = 'left'; g.font = '700 ' + Math.round(S / 66) + 'px JetBrains Mono, monospace'; g.fillText(step * 2 + ' m', bx + sb + 8, by - 3);
+    g.font = '900 ' + Math.round(S / 42) + 'px Noto Sans KR, sans-serif'; g.textBaseline = 'top'; g.fillText(K.b.n, M * .5, M * .25);
+    g.font = '500 ' + Math.round(S / 72) + 'px Noto Sans KR, sans-serif'; g.fillStyle = '#55544f';
+    g.fillText('실측 평면도 · 단위 m · 위 = 북쪽 · 눈금 ' + step + ' m · 빨간 숫자 = 변 길이 · 바탕: 브이월드 건물 윤곽', M * .5, M * .25 + S / 34);
+    g.fillText('폭(동서) ' + K.W + ' m × 깊이(남북) ' + K.D + ' m' + (K.H ? ' · 높이 약 ' + Math.round(K.H) + ' m' : ''), M * .5, M * .25 + S / 34 + S / 50);
+    return c;
+  }
+  function spec(K) {
+    var b = K.b, r = K.reg && K.reg.main;
+    return JSON.stringify({ id: b.id, name: b.n, nameEn: b.en, address: b.c, units: 'm', axes: '+X 동쪽 · +Y 위 · -Z 북쪽 (원점 = plan.png 의 파란 +, 바닥 높이)',
+      origin: { lat: +K.origin[0].toFixed(7), lng: +K.origin[1].toFixed(7) }, size: { width: K.W, depth: K.D, height: K.H },
+      buildings: K.bl, architect: b.a, year: b.y, style: b.s, features: b.f || [],
+      register: K.reg ? { source: '국토교통부 건축물대장 표제부', pnu: K.reg.pnu, address: K.reg.addr, main: r, all: K.reg.items } : null,
+      sources: ['브이월드 도로명주소 건물(LT_C_SPBD)', '국토교통부 건축HUB 건축물대장', 'archimap 장소 자료'] }, null, 2);
+  }
+  function prompt(K) {
+    var b = K.b, r = K.reg && K.reg.main, fl = K.bl.map(function (x) { return x.name + (x.dong ? ' ' + x.dong : '') + ': ' + (x.floors ? '지상 ' + x.floors + '층' : '층수 미상') + (x.basement ? ' / 지하 ' + x.basement + '층' : '') + (x.height ? ', 높이 ' + x.height + ' m' : ''); }).join('\n');
+    var flE = K.bl.map(function (x) { return (x.name || b.en) + ': ' + (x.floors ? x.floors + ' floors above ground' : 'floors unknown') + (x.height ? ', height ' + x.height + ' m' : ''); }).join('\n');
+    return ['[한국어]',
+      b.n + '(' + b.en + ', ' + b.c + ')의 3D 모델을 만들어 주세요.',
+      '건축가 ' + b.a + ' · ' + b.y + ' · ' + b.s + (r && r.purps ? ' · 주용도 ' + r.purps : ''),
+      '', '첨부한 plan.png 는 실측 평면도예요(단위 m, 위 = 북쪽, 빨간 숫자 = 변 길이, 파란 + = 원점). 평면 윤곽과 치수를 그대로 지켜 주세요.',
+      '전체 크기: 동서 ' + K.W + ' m × 남북 ' + K.D + ' m' + (K.H ? ' × 높이 약 ' + Math.round(K.H) + ' m' : ''), fl,
+      (b.f && b.f.length ? '꼭 드러나야 할 건축 특징:\n- ' + b.f.join('\n- ') : ''),
+      'photos/ 사진은 카카오맵 로드뷰에서 건물 쪽으로 잘라 낸 것이에요. 외벽 재료·색·창 패턴·지붕 모양을 사진에 맞춰 주세요(파일 이름에 찍은 방향이 있어요).',
+      '', '출력 규칙', '- 형식: GLB 한 파일', '- 단위: 미터(1 단위 = 1 m), 실제 크기 그대로', '- 좌표: 위쪽 +Y, 북쪽 −Z, 동쪽 +X', '- 원점: 평면도의 파란 + 지점의 바닥(땅 높이 0)',
+      '- 삼각형 5만 개 이하, 텍스처 2048px 이하', '- 건물만: 땅·도로·나무·사람·차·하늘은 넣지 마세요',
+      '', '[English]',
+      'Create a 3D model of ' + b.en + ' (' + b.n + '), ' + b.c + ', South Korea. Architect: ' + b.a + '; year: ' + b.y + '.',
+      'plan.png is a measured floor plan (meters, north up, red numbers = edge lengths, blue + = origin). Follow the footprint outline and dimensions exactly.',
+      'Overall size: ' + K.W + ' m east-west x ' + K.D + ' m north-south' + (K.H ? ' x about ' + Math.round(K.H) + ' m tall' : '') + '.', flE,
+      'Photos in photos/ are street-level crops facing the building (the direction is in each file name). Match facade materials, colors, window rhythm and roof shape.',
+      'Output: a single GLB file; meters (1 unit = 1 m, real scale); +Y up, -Z north, +X east; origin = the blue + on the plan at ground level (y = 0); at most 50,000 triangles and 2048 px textures; the building only — no ground, roads, trees, people, cars or sky.'
+    ].filter(function (x) { return x !== ''; }).join('\n').replace(/\n(출력 규칙|\[English\])/g, '\n\n$1');
+  }
+
+  // ---------- 로드뷰 파노라마를 건물 쪽 원근 사진으로 (citymap4 키트와 같은 방식) ----------
+  function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { res(i); }; i.onerror = function () { rej(new Error('사진을 못 불러옴')); }; i.src = src; }); }
+  function crop(q, K, OH) {
+    var a = q[1], brg = q[2], d = q[3], h = K.H || 30, r = Math.hypot(K.W, K.D) / 2;
+    return loadImg('https://map.kakaocdn.net/map_roadview' + q[0] + '.jpg').then(function (img) {
+      var W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.drawImage(img, 0, 0); var src = g.getImageData(0, 0, W, H).data;
+      var D = D2R, hw = Math.min(62, Math.max(20, Math.atan(r / d) / D + 8)), top = Math.min(72, Math.atan(h / d) / D + 9), bot = -12, vc = (top + bot) / 2;
+      var f = (OH / 2) / Math.tan((top - bot) * D / 2), ow = Math.min(Math.round(OH * 1.6), Math.round(2 * f * Math.tan(hw * D)));
+      var o = document.createElement('canvas'); o.width = ow; o.height = OH; var og = o.getContext('2d'), od = og.createImageData(ow, OH), dd = od.data;
+      var yaw = brg * D, pit = vc * D, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+      for (var j = 0; j < OH; j++) for (var i = 0; i < ow; i++) {
+        var x = (i - ow / 2) / f, y = -(j - OH / 2) / f, y1 = y * cp + sp, z1 = -y * sp + cp, e = x * cy + z1 * sy, n = -x * sy + z1 * cy;
+        var lon = Math.atan2(e, n) / D, lat = Math.atan2(y1, Math.hypot(e, n)) / D, u = (((0.5 + (lon - a) / 360) % 1) + 1) % 1 * W - .5, v = (0.5 - lat / 180) * H - .5;
+        var u0 = Math.floor(u), v0 = Math.max(0, Math.min(H - 2, Math.floor(v))), fu = u - u0, fv = Math.max(0, Math.min(1, v - v0)), ua = (u0 % W + W) % W, ub = (ua + 1) % W, k = (j * ow + i) * 4;
+        for (var ch = 0; ch < 3; ch++) { var s00 = src[(v0 * W + ua) * 4 + ch], s01 = src[(v0 * W + ub) * 4 + ch], s10 = src[((v0 + 1) * W + ua) * 4 + ch], s11 = src[((v0 + 1) * W + ub) * 4 + ch];
+          dd[k + ch] = (s00 * (1 - fu) + s01 * fu) * (1 - fv) + (s10 * (1 - fu) + s11 * fu) * fv; } dd[k + 3] = 255;
+      }
+      og.putImageData(od, 0, 0); return o;
+    });
+  }
+  function dirName(deg) { return ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(((deg + 180) % 360) / 45) % 8]; }
+  function rvLinks(K) { var o = K.origin, r = 0.0006; return ['카카오맵 로드뷰를 자동으로 잘라 오지 못했어요. 아래 링크를 열어 건물이 잘 보이는 방향으로 돌린 뒤 화면을 캡처해 이 폴더에 넣어 주세요(개인 참고용).',
+      ['남', -r, 0], ['북', r, 0], ['동', 0, r * 1.25], ['서', 0, -r * 1.25]].map(function (x) { return typeof x === 'string' ? x : x[0] + '쪽 길: https://map.kakao.com/link/roadview/' + (o[0] + x[1]).toFixed(6) + ',' + (o[1] + x[2]).toFixed(6); }).join('\r\n'); }
+
+  function show(b) {
+    var pv = $('pv'); pv.innerHTML = '<h2></h2><p class="meta">자료를 모으는 중…</p>'; pv.querySelector('h2').textContent = b.n; pv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    gather(b).then(function (K) {
+      var m = pv.querySelector('.meta'); m.textContent = '크기 ' + K.W + ' × ' + K.D + ' m' + (K.H ? ' · 높이 약 ' + Math.round(K.H) + ' m' : '') + ' · 윤곽 ' + K.bl.length + '개 · 폴더 이름 ' + b.id + (K.reg ? ' · 건축물대장 있음' : ' · 건축물대장 없음');
+      var row = document.createElement('div'); row.className = 'row'; var cv = plan(K, 1200); cv.className = 'plan'; row.appendChild(cv);
+      var pre = document.createElement('pre'); pre.textContent = prompt(K); row.appendChild(pre); pv.appendChild(row);
+      var ph = document.createElement('div'); ph.className = 'ph'; pv.appendChild(ph);
+      if (!K.pano.length) { var w = document.createElement('p'); w.className = 'warn'; w.textContent = K.panoOk ? '둘레에서 로드뷰 촬영 지점을 찾지 못했어요. ZIP 의 photos/ 에는 로드뷰 링크를 넣어 둘게요.' : '로드뷰 지점을 불러오지 못했어요(중계 서버 확인 필요). ZIP 의 photos/ 에는 로드뷰 링크를 넣어 둘게요.'; pv.appendChild(w); }
+      K.pano.reduce(function (pr, q, i) { return pr.then(function () { return crop(q, K, 500).then(function (c) { var fg = document.createElement('figure'); fg.appendChild(c); var fc = document.createElement('figcaption'); fc.textContent = (i + 1) + '. ' + dirName(q[2]) + '쪽 길에서 · ' + q[3] + ' m · ' + q[4]; fg.appendChild(fc); ph.appendChild(fg); }).catch(function () { }); }); }, Promise.resolve());
+    }).catch(function (e) { pv.querySelector('.meta').textContent = '자료를 모으지 못했어요: ' + e.message + (/fetch|Failed/.test(e.message) ? ' — 중계 서버(archimap-api)가 아직 배포되지 않았을 수 있어요.' : ''); CACHE[b.id] = null; });
+  }
+
+  var README = ['archimap 3D 모델 제작 키트', '', '장소 폴더마다 들어 있는 것',
+    ' - plan.png : 실측 평면도 (미터 눈금, 위쪽 = 북쪽, 빨간 숫자 = 변 길이, 파란 + = 원점)', ' - spec.json : 동별 윤곽 좌표(m, +X 동 · -Z 북), 층수, 높이, 건축물대장 정보', ' - prompt.txt : 3D AI 에 붙여넣을 지시문 (한국어 + 영어)', ' - photos/ : 카카오맵 로드뷰에서 건물 쪽으로 잘라 낸 사진',
+    '', '쓰는 법', '1. 3D 모델링 AI(사진/설명 → 3D 파일)에 plan.png 와 photos/ 사진을 올리고 prompt.txt 를 붙여넣어요.', '2. 결과를 GLB 로 받아요. 미터 단위, 위쪽 +Y, 원점 = 평면도의 파란 + 바닥, -Z = 북쪽, 삼각형 5만 개 · 텍스처 2048px 이하, 땅·나무·사람 없이.',
+    '3. 파일 이름을 폴더 이름과 같게(예: lotte.glb) 저장해 채팅에 올리거나 GitHub 저장소 models/ 폴더에 올려요.',
+    '', '참고', '- 사진은 카카오맵 로드뷰 화면을 개인 참고용으로 잘라 둔 것이에요. 다른 곳에 다시 올리거나 배포하지 마세요.', '- 평면도는 브이월드 건물 윤곽, 층수·높이는 국토교통부 건축물대장 자료예요(대장 높이가 없으면 층수 × 3.6 m 어림).'].join('\r\n');
+  $('dl').onclick = function () {
+    var list = L.filter(function (b) { return SEL[b.id]; }); if (!list.length) return; var btn = $('dl'); btn.disabled = true;
+    var zip = new JSZip(), done = 0, total = list.length * 4, fails = []; zip.file('README.txt', README);
+    function tick(t) { done++; pg(Math.min(1, done / total)); st(t + ' (' + Math.min(done, total) + '/' + total + ')'); }
+    list.reduce(function (pr, b) {
+      return pr.then(function () {
+        return gather(b).then(function (K) {
+          var f = zip.folder(b.id); total += K.pano.length;
+          f.file('spec.json', spec(K)); f.file('prompt.txt', prompt(K).replace(/\n/g, '\r\n')); tick(b.n + ' 자료');
+          return new Promise(function (res) { plan(K, 1600).toBlob(function (bl) { f.file('plan.png', bl); tick(b.n + ' 평면도'); res(); }, 'image/png'); })
+            .then(function () {
+              var ok = 0;
+              return K.pano.reduce(function (p2, q, i) { return p2.then(function () { return crop(q, K, 1200).then(function (cv) { return new Promise(function (res) { cv.toBlob(function (bl) { f.folder('photos').file((i + 1) + '_' + dirName(q[2]) + '쪽에서_' + q[3] + 'm_' + (q[4] || '') + '.jpg', bl); ok++; tick(b.n + ' 사진'); res(); }, 'image/jpeg', .9); }); }).catch(function () { tick(b.n + ' 사진 건너뜀'); }); }); }, Promise.resolve())
+                .then(function () { if (!ok) f.folder('photos').file('roadview-links.txt', rvLinks(K)); tick(b.n + ' 완료'); });
+            });
+        }).catch(function (e) { fails.push(b.n + ': ' + e.message); CACHE[b.id] = null; done += 4; pg(Math.min(1, done / total)); });
+      });
+    }, Promise.resolve())
+      .then(function () { if (fails.length) zip.file('failed-places.txt', fails.join('\r\n')); if (fails.length === list.length) throw new Error(fails[0]); st('ZIP 만드는 중…'); return zip.generateAsync({ type: 'blob' }); })
+      .then(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'archimap-3d-kit-' + (list.length === 1 ? list[0].id : list.length + 'places') + '.zip'; document.body.appendChild(a); a.click(); a.remove();
+        st('완료 — 내려받은 ZIP 을 열어 보세요.' + (fails.length ? ' (' + fails.length + '곳은 자료가 없어 빠졌어요)' : '')); btn.disabled = false; })
+      .catch(function (e) { st('실패: ' + e.message); btn.disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>
