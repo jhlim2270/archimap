@@ -85,6 +85,7 @@ function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
 <script src="../data-more.js"></script>
 <script src="../data-styles.js"></script>
 <script src="../data-awards.js"></script>
+<script src="../vworld-key.js"></script>
 <script>
 (function () {
   var API = 'https://archimap-api.a01092721729.workers.dev/';
@@ -115,6 +116,31 @@ function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
   drawList(); st(L.length + '곳 (건축물 · 국내)'); upd();
 
   // ---------- 자료 모으기: 건물 윤곽 · 건축물대장 · 로드뷰 지점 ----------
+  // 브이월드는 나라 밖 서버의 요청을 받지 않아 윤곽(LT_C_SPBD)과 필지(PNU)는 이 브라우저가 직접 묻는다(키: ../vworld-key.js)
+  function vw(params) {
+    return new Promise(function (res, rej) {
+      if (!window.VWORLD_KEY) { rej(new Error('vworld-key.js 에 브이월드 키가 없어요')); return; }
+      var cb = '__vw' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script'), tm = setTimeout(function () { end(); rej(new Error('브이월드 시간 초과')); }, 15000);
+      function end() { clearTimeout(tm); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); }
+      window[cb] = function (j) { end(); var r = j && j.response; if (!r || r.status === 'ERROR') rej(new Error('브이월드: ' + (r && r.error ? r.error.text : '오류'))); else res(r.status === 'NOT_FOUND' ? [] : (r.result.featureCollection.features || [])); };
+      s.onerror = function () { end(); rej(new Error('브이월드를 불러오지 못했어요')); };
+      s.src = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&crs=EPSG:4326&geometry=true&attribute=true&' + params + '&key=' + encodeURIComponent(window.VWORLD_KEY) + '&domain=' + encodeURIComponent(location.origin) + '&callback=' + cb;
+      document.head.appendChild(s);
+    });
+  }
+  function footJ(b, r) {
+    var dy = r / 111000, dx = r / (111000 * Math.cos(b.lat * D2R));
+    return vw('size=1000&page=1&data=LT_C_SPBD&geomFilter=BOX(' + [b.lng - dx, b.lat - dy, b.lng + dx, b.lat + dy].map(function (v) { return v.toFixed(6); }).join(',') + ')').then(function (fs) {
+      return { buildings: fs.map(function (f) { var p = f.properties || {}; return { name: p.buld_nm || '', dc: p.buld_nm_dc || '', grnd: +(p.gro_flo_co || 0) || null, ugrnd: +(p.und_flo_co || 0) || null, geom: f.geometry }; }) };
+    });
+  }
+  function bldJ(b) {
+    var feats = function (q) { return vw('size=100&page=1&data=LP_PA_CBND_BUBUN&geomFilter=' + encodeURIComponent(q)); }, d = .0006;
+    return Promise.all([feats('POINT(' + b.lng + ' ' + b.lat + ')'), feats('BOX(' + (b.lng - d * 1.25) + ',' + (b.lat - d) + ',' + (b.lng + d * 1.25) + ',' + (b.lat + d) + ')')]).then(function (a) {
+      var seen = {}, c = a[0].concat(a[1]).map(function (f) { return f.properties || {}; }).filter(function (p) { if (!p.pnu || seen[p.pnu]) return false; seen[p.pnu] = 1; return true; }).slice(0, 5);
+      return c.reduce(function (pr, p) { return pr.then(function (got) { if (got && got.items && got.items.length) return got; return getJ('bld?pnu=' + p.pnu).then(function (j) { j.addr = j.addr || p.addr; return j; }); }); }, Promise.resolve(null));
+    });
+  }
   function getJ(path) { return fetch(API + path).then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error || r.status); return j; }); }); }
   function inPoly(p, ring) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var a = ring[i], b = ring[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
   function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
@@ -127,7 +153,7 @@ function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
   function gather(b) {
     if (CACHE[b.id]) return CACHE[b.id];
     var kx = 111320 * Math.cos(b.lat * D2R), ky = 110540, P = function (q) { return [(q[0] - b.lng) * kx, (q[1] - b.lat) * ky]; };
-    return (CACHE[b.id] = Promise.all([getJ('foot?lat=' + b.lat + '&lng=' + b.lng + '&r=160'), getJ('bld?lat=' + b.lat + '&lng=' + b.lng).catch(function () { return null; }), getJ('pano?lat=' + b.lat + '&lng=' + b.lng + '&r=90').catch(function () { return null; })])
+    return (CACHE[b.id] = Promise.all([footJ(b, 160), bldJ(b).catch(function () { return null; }), getJ('pano?lat=' + b.lat + '&lng=' + b.lng + '&r=90').catch(function () { return null; })])
       .then(function (a) {
         var F = [], reg = sumBld(a[1]);
         (a[0].buildings || []).forEach(function (f) { rings(f.geom).forEach(function (r) { if (r.length > 3) F.push({ f: f, ring: r.map(P) }); }); });
@@ -253,7 +279,7 @@ function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
       var ph = document.createElement('div'); ph.className = 'ph'; pv.appendChild(ph);
       if (!K.pano.length) { var w = document.createElement('p'); w.className = 'warn'; w.textContent = K.panoOk ? '둘레에서 로드뷰 촬영 지점을 찾지 못했어요. ZIP 의 photos/ 에는 로드뷰 링크를 넣어 둘게요.' : '로드뷰 지점을 불러오지 못했어요(중계 서버 확인 필요). ZIP 의 photos/ 에는 로드뷰 링크를 넣어 둘게요.'; pv.appendChild(w); }
       K.pano.reduce(function (pr, q, i) { return pr.then(function () { return crop(q, K, 500).then(function (c) { var fg = document.createElement('figure'); fg.appendChild(c); var fc = document.createElement('figcaption'); fc.textContent = (i + 1) + '. ' + dirName(q[2]) + '쪽 길에서 · ' + q[3] + ' m · ' + q[4]; fg.appendChild(fc); ph.appendChild(fg); }).catch(function () { }); }); }, Promise.resolve());
-    }).catch(function (e) { pv.querySelector('.meta').textContent = '자료를 모으지 못했어요: ' + e.message + (/fetch|Failed/.test(e.message) ? ' — 중계 서버(archimap-api)가 아직 배포되지 않았을 수 있어요.' : ''); CACHE[b.id] = null; });
+    }).catch(function (e) { pv.querySelector('.meta').textContent = '자료를 모으지 못했어요: ' + e.message + (/키가 없/.test(e.message) ? ' — 저장소의 vworld-key.js 에 www.archimap4.com 용 브이월드 키를 넣어 주세요.' : ''); CACHE[b.id] = null; });
   }
 
   var README = ['archimap 3D 모델 제작 키트', '', '장소 폴더마다 들어 있는 것',

@@ -379,6 +379,7 @@ function MIN(){B.apply(null,arguments);DATA[DATA.length-1].t='n'}
 <script src="geo-anchors.js"></script>
 <script src="geo-subway.js"></script>
 <script src="site-storage.js"></script>
+<script src="vworld-key.js"></script>
 <script src="model3d.js"></script>
 <script>
 {
@@ -1111,7 +1112,7 @@ let yFetch = false;
 async function fetchYears() {   // 준공 연대: 대장 연도를 아직 모르는 건축물을 몇 개씩 차례로 받아 둔다(이 사이트에서만, 결과는 이 기기에 30일 보관)
   if (yFetch || typeof bldOn !== 'function' || !bldHost()) return; yFetch = true;
   const todo = D.filter(b => bldOn(b) && !BLDY[b.id]);
-  const one = async b => { try { const r = await fetch(BLD_URL + 'bld?' + (BLD_PNU[b.id] ? 'pnu=' + BLD_PNU[b.id] : 'lat=' + b.lat + '&lng=' + b.lng)); const j = await r.json(); if (!r.ok || j.error) return false;
+  const one = async b => { try { const j = await bldGet(b);
     try { localStorage.setItem('am-bld:' + b.id, JSON.stringify({ t: Date.now(), j })); } catch (_) {} const s = bldSum(j); if (s && s.year) { BLDY[b.id] = s.year; window.BLDREG[b.id] = s; } return true; } catch (_) { return false; } };
   for (let i = 0; i < todo.length; i += 4) { const ok = await Promise.all(todo.slice(i, i + 4).map(one)); if (!ok.some(Boolean)) break;
     try { localStorage.setItem('am-bldy', JSON.stringify(BLDY)); } catch (_) {} if (CM === 'year') { drawLegend(); MV.vis = null; redraw(); } }
@@ -1559,6 +1560,37 @@ function bldDraw(box, r) {
     <div><small>높이</small>${r.heit ? (Math.round(r.heit * 10) / 10) + '<i> m</i>' : '—'}</div><div><small>주용도</small>${esc(f(r.purps))}</div><div><small>연면적${r.n > 1 ? ' 합계' : ''}</small>${r.tot ? area : '—'}</div></div>
     <p>${r.use ? '사용승인일 ' + r.use + ' · ' : ''}${esc(r.addr)}. 대장 값은 필지 기준이라 한 필지에 건물이 여럿이면 가장 큰 주건축물을 보여줘요. 건축가는 대장에 없어 위의 자료 값을 써요.</p>`;
 }
+// 브이월드는 나라 밖 서버(Cloudflare Worker)의 요청을 받지 않아, 필지 번호(PNU)는 방문자 브라우저가 직접 묻는다(citymap4 지적도와 같은 방식).
+// 키는 vworld-key.js 의 window.VWORLD_KEY(www.archimap4.com 으로 발급한 브이월드 키 — 그 주소에서만 쓰여 공개돼도 괜찮다). 대장은 그 PNU 로 archimap-api 에 묻는다.
+function vwJsonp(params) {
+  return new Promise((res, rej) => {
+    if (!window.VWORLD_KEY) { rej(new Error('브이월드 키가 없어요')); return; }
+    const cb = '__vw' + Date.now() + Math.floor(Math.random() * 1e4), s = document.createElement('script'), tm = setTimeout(() => { end(); rej(new Error('시간 초과')); }, 15000);
+    function end() { clearTimeout(tm); try { delete window[cb]; } catch (_) { window[cb] = undefined; } s.remove(); }
+    window[cb] = j => { end(); const r = j && j.response; if (!r || r.status === 'ERROR') rej(new Error('브이월드: ' + (r && r.error ? r.error.text : '오류'))); else res(r); };
+    s.onerror = () => { end(); rej(new Error('브이월드를 불러오지 못했어요')); };
+    s.src = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&crs=EPSG:4326&geometry=true&attribute=true&' + params +
+      '&key=' + encodeURIComponent(window.VWORLD_KEY) + '&domain=' + encodeURIComponent(location.origin) + '&callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+async function pnuNear(b) {   // 좌표가 들어 있는 필지를 먼저, 그다음 둘레 약 60 m 안 필지를 가까운 순으로
+  const feats = r => r.status === 'NOT_FOUND' ? [] : (r.result.featureCollection.features || []);
+  const at = feats(await vwJsonp('size=10&page=1&data=LP_PA_CBND_BUBUN&geomFilter=' + encodeURIComponent('POINT(' + b.lng + ' ' + b.lat + ')')));
+  const d = .0006, near = feats(await vwJsonp('size=100&page=1&data=LP_PA_CBND_BUBUN&geomFilter=' + encodeURIComponent('BOX(' + (b.lng - d * 1.25) + ',' + (b.lat - d) + ',' + (b.lng + d * 1.25) + ',' + (b.lat + d) + ')')));
+  const cen = g => { let x = 0, y = 0, n = 0; const w = a => { if (typeof a[0] === 'number') { x += a[0]; y += a[1]; n++; } else a.forEach(w); }; w(g.coordinates); return n ? [x / n, y / n] : [b.lng, b.lat]; };
+  near.forEach(f => { const c = cen(f.geometry); f._d = Math.hypot((c[0] - b.lng) * 88000, (c[1] - b.lat) * 111000); }); near.sort((p, q) => p._d - q._d);
+  const out = []; at.concat(near).forEach(f => { const p = f.properties || {}; if (p.pnu && !out.some(o => o.pnu === p.pnu)) out.push({ pnu: p.pnu, addr: p.addr }); });
+  return out;
+}
+async function bldGet(b) {
+  const ask = async (pnu, addr) => { const r = await fetch(BLD_URL + 'bld?pnu=' + pnu), j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.status); if (addr && !j.addr) j.addr = addr; return j; };
+  if (BLD_PNU[b.id]) return ask(BLD_PNU[b.id]);
+  const c = await pnuNear(b); let first = null;
+  for (const x of c.slice(0, 5)) { const j = await ask(x.pnu, x.addr); if (!first) first = j; if ((j.items || []).length) return j; }
+  return first || { items: [] };
+}
+window.bldGet = bldGet; window.vwJsonp = vwJsonp;
 async function bldFill(b) {
   const box = document.getElementById('bldbox'); if (!box || !b || box.dataset.id !== b.id) return;
   const key = 'am-bld:' + b.id; let j = null;
@@ -1566,10 +1598,9 @@ async function bldFill(b) {
   if (!j) {
     if (!bldHost()) { box.querySelector('p').innerHTML = `건축물대장 정보는 <a href="${RT_SITE}#${esc(b.id)}" target="_blank" rel="noopener">archimap4.com</a>에서 볼 수 있어요.`; return; }
     try {
-      const r = await fetch(BLD_URL + 'bld?' + (BLD_PNU[b.id] ? 'pnu=' + BLD_PNU[b.id] : 'lat=' + b.lat + '&lng=' + b.lng));
-      j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.status);
+      j = await bldGet(b);
       try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), j })); } catch (_) {}
-    } catch (e) { if (box.isConnected) box.querySelector('p').textContent = '건축물대장 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; return; }
+    } catch (e) { if (box.isConnected) box.querySelector('p').textContent = /브이월드 키/.test(e.message) ? '건축물대장 연결을 준비하고 있어요(브이월드 키 등록 전).' : '건축물대장 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; return; }
   }
   const r = bldSum(j);
   if (!box.isConnected || box.dataset.id !== b.id) return;

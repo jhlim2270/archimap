@@ -8,7 +8,8 @@
 2. Edit code 에 `archimap-api.js` 내용을 붙여넣고 Deploy.
 3. Settings → Variables and Secrets 에서 **Secret** 두 개를 넣어요(채팅에 붙여넣지 마세요).
    - `DATA_GO_KR_KEY` : citymap4-api 에 넣은 공공데이터포털 일반 인증키(Decoding)
-   - `VWORLD_KEY` : citymap4-api 에 넣은 브이월드 키
-4. 확인: `https://archimap-api.a01092721729.workers.dev/bld?lat=37.5126&lng=127.1025` 에 롯데월드타워 정보가 나오면 끝.
+   - (`VWORLD_KEY` 는 넣지 않아도 돼요. 브이월드는 나라 밖 서버의 요청을 받지 않아서, 필지·건물 윤곽은 사이트를 보는 브라우저가
+     저장소의 `vworld-key.js` 로 직접 물어요. 그 파일에 www.archimap4.com 용 브이월드 키를 넣어 주세요.)
+4. 확인: `https://archimap-api.a01092721729.workers.dev/bld?pnu=1171010700100290000` 처럼 필지번호로 열어 대장 정보가 나오면 끝.
 
 공공데이터포털에서 **건축HUB 건축물대장정보 서비스** 활용 신청이 승인된 키여야 해요(citymap4 에서 이미 쓰는 키라면 그대로 됩니다).
